@@ -35,6 +35,7 @@ export interface Gasto {
   statusMaterial?: StatusMaterial;
   responsavelRecebimento?: string;
   etapa?: EtapaObra;
+  criadoEm?: string;
 }
 
 export interface ResumoGastos {

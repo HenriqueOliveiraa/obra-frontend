@@ -10,7 +10,7 @@ export class GastoService {
   private url = `${API_BASE}/gastos`;
 
   listar(): Observable<Pagina<Gasto>> {
-    return this.http.get<Pagina<Gasto>>(this.url, { params: { size: 100 } });
+    return this.http.get<Pagina<Gasto>>(this.url, { params: { size: 100, sort: 'id,desc' } });
   }
 
   resumo(): Observable<ResumoGastos> {
