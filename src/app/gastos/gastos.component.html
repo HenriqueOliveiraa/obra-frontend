@@ -116,24 +116,37 @@
   </form>
 </div>
 
-<div class="campo" style="max-width:230px; margin-bottom:20px;">
-  <label for="filtroStatus">Filtrar por status</label>
-  <app-dropdown-select
-    id="filtroStatus"
-    name="filtroStatus"
-    [ngModel]="filtroStatus"
-    (ngModelChange)="setFiltro($event)"
-    [options]="filtroStatusOptions">
-  </app-dropdown-select>
+<div class="filtros-gastos">
+  <div class="campo">
+    <label for="filtroStatus">Filtrar por status</label>
+    <app-dropdown-select
+      id="filtroStatus"
+      name="filtroStatus"
+      [ngModel]="filtroStatus"
+      (ngModelChange)="setFiltro($event)"
+      [options]="filtroStatusOptions">
+    </app-dropdown-select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroLancamento">Últimos lançamentos</label>
+    <app-dropdown-select
+      id="filtroLancamento"
+      name="filtroLancamento"
+      [ngModel]="filtroLancamento"
+      (ngModelChange)="setFiltroLancamento($event)"
+      [options]="filtroLancamentoOptions">
+    </app-dropdown-select>
+  </div>
 </div>
 
 <div class="painel tabela-wrap">
   <div class="tabela-scroll">
-  <table class="tabela-gastos">
+  <table class="tabela-gastos" style="min-width:1070px;">
     <colgroup>
-      <col style="width:17%;"><col style="width:16%;"><col style="width:5%;">
-      <col style="width:10%;"><col style="width:10%;"><col style="width:8%;">
-      <col style="width:8%;"><col style="width:8%;"><col style="width:18%;">
+      <col style="width:210px;"><col style="width:140px;"><col style="width:55px;">
+      <col style="width:110px;"><col style="width:95px;"><col style="width:130px;">
+      <col style="width:100px;"><col style="width:80px;"><col style="width:150px;">
     </colgroup>
     <thead>
     <tr>
@@ -151,17 +164,19 @@
     <tbody>
     <tr *ngFor="let gasto of gastosPaginados">
       <td class="col-descricao">
-        <div style="font-weight:600;">{{ gasto.descricao }}</div>
-        <button
-          type="button"
-          class="botao-ver-parcelas"
-          [class.aberto]="parcelasAbertoId === gasto.id"
-          (click)="toggleParcelas(gasto, $event)">
-          {{ gasto.parcelado ? gasto.numeroParcelas + 'x' : 'à vista' }} - ver parcelas
-          <svg class="seta-parcelas" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
+        <div class="celula-descricao-gasto">
+          <div class="titulo-gasto">{{ gasto.descricao }}</div>
+          <button
+            type="button"
+            class="botao-ver-parcelas"
+            [class.aberto]="parcelasAbertoId === gasto.id"
+            (click)="toggleParcelas(gasto, $event)">
+            {{ gasto.parcelado ? gasto.numeroParcelas + 'x' : 'à vista' }} - ver parcelas
+            <svg class="seta-parcelas" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
       </td>
       <td>
         <div class="celula-categoria">
@@ -227,7 +242,7 @@
       <td colspan="9" class="col-descricao">Nenhum gasto lançado ainda.</td>
     </tr>
     <tr *ngIf="gastos.length > 0 && gastosFiltrados.length === 0">
-      <td colspan="9" class="col-descricao">Nenhum gasto com esse status.</td>
+      <td colspan="9" class="col-descricao">Nenhum gasto encontrado para os filtros selecionados.</td>
     </tr>
     </tbody>
   </table>

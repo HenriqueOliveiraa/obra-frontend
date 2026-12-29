@@ -1,6 +1,4 @@
-==================================================
-ARQUIVO: src/app/app.component.css
-==================================================
+===== src/app/app.component.css =====
 :host {
   --sidebar-width: 260px;
   --sidebar-width-collapsed: 76px;
@@ -21,19 +19,20 @@ ARQUIVO: src/app/app.component.css
   font-family: 'Metropolis', system-ui, sans-serif;
 }
 
-/* Sidebar flutua por cima do conteúdo (position: fixed), não empurra nada */
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
+  height: 100dvh;
   z-index: 5000;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, var(--sidebar-bg-top) 0%, var(--sidebar-bg-bottom) 100%);
   border-right: 1px solid var(--sidebar-border);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   box-shadow: 8px 0 24px rgba(0, 0, 0, 0.28);
   transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -43,13 +42,10 @@ ARQUIVO: src/app/app.component.css
   box-shadow: none;
 }
 
-/* Brand */
 .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  /* padding-left fixo: (76px sidebar recolhida - 62px logo) / 2 = 7px.
-     Assim a logo nasce sempre no mesmo x, aberta ou fechada. */
   padding: 22px 20px 22px 7px;
   border-bottom: 1px solid var(--sidebar-border);
 }
@@ -87,7 +83,6 @@ ARQUIVO: src/app/app.component.css
   white-space: nowrap;
 }
 
-/* Texto do brand sempre no DOM: anima junto com a largura da sidebar, sem "pulo" */
 .sidebar-brand-texto {
   overflow: hidden;
   white-space: nowrap;
@@ -113,9 +108,10 @@ ARQUIVO: src/app/app.component.css
   position: relative;
   display: flex;
   align-items: center;
-  /* padding-left = 17px (posição do ícone) + 18px (largura do ícone) + 12px (gap) = 47px.
-     O ícone fica com position:absolute, então nada além dele afeta essa posição. */
-  padding: 11px 17px 11px 47px;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100%;
+  padding: 11px 17px 11px 47px !important;
   border-radius: 10px;
   color: var(--text-secondary);
   text-decoration: none;
@@ -126,14 +122,13 @@ ARQUIVO: src/app/app.component.css
 }
 
 .sidebar-nav a svg {
-  position: absolute;
-  left: 17px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: absolute !important;
+  left: 17px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
   flex-shrink: 0;
 }
 
-/* Label do menu sempre no DOM: anima junto com a largura da sidebar, sem "pulo" */
 .nav-label {
   overflow: hidden;
   white-space: nowrap;
@@ -181,10 +176,92 @@ ARQUIVO: src/app/app.component.css
   }
 }
 
+.botao-hamburguer {
+  display: none;
+  padding: 0;
+  line-height: 0;
+  font-family: inherit;
+}
+
+.sidebar-overlay-mobile {
+  display: none;
+}
+
 main {
   margin-left: var(--sidebar-width-collapsed);
   min-height: 100vh;
   overflow: auto;
+}
+
+/* No mobile/tablet a sidebar fica escondida fora da tela por padrão.
+   Some o hover-expand (não funciona em toque) e usamos um botão hambúrguer
+   que desliza o menu completo (com os textos) para dentro da tela. */
+@media (max-width: 768px) {
+  .botao-hamburguer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--sidebar-bg-top);
+    color: var(--text-primary);
+    border: 1px solid var(--sidebar-border);
+    z-index: 6000;
+    cursor: pointer;
+  }
+
+  .sidebar-overlay-mobile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 4999;
+  }
+
+  .sidebar,
+  .sidebar.colapsada {
+    width: var(--sidebar-width);
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none;
+  }
+
+  .sidebar.aberta-mobile {
+    transform: translateX(0);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.28);
+  }
+
+  /* O botão hambúrguer é fixed no canto superior esquerdo da tela (top:14px;
+     left:14px, 40px de altura, ou seja vai até y=54px) e fica por cima de
+     tudo (z-index maior que a sidebar). Quando o menu abre, a logo nasce
+     nesse mesmo canto e acaba embaixo do botão. Empurramos a linha da
+     logo/texto pra baixo o suficiente pra nunca ficar sob o botão, em vez
+     de competir por z-index. */
+  .sidebar.aberta-mobile .sidebar-brand {
+    padding-top: 62px;
+  }
+
+  .sidebar.colapsada .sidebar-brand-texto,
+  .sidebar.colapsada .nav-label {
+    opacity: 1;
+    max-width: 200px;
+  }
+
+  .sidebar.colapsada .sidebar-nav a {
+    padding: 11px 17px 11px 47px;
+  }
+
+  .sidebar.colapsada .sidebar-nav a.ativo::before {
+    display: block;
+  }
+
+  main {
+    margin-left: 0;
+  }
 }
 .sidebar-divisor {
   border-top: 1px solid var(--sidebar-border);
@@ -196,9 +273,6 @@ main {
   color: #f87171;
 }
 
-/* ── Ajuste exclusivo do menu recolhido: só a margem do hover/marcador,
-     o ícone continua com position absolute/left/transform intocados ── */
-
 .sidebar.colapsada .sidebar-nav a {
   padding-left: 17px;
   padding-right: 17px;
@@ -209,13 +283,23 @@ main {
 }
 
 
-==================================================
-ARQUIVO: src/app/app.component.html
-==================================================
+===== src/app/app.component.html =====
 <ng-container *ngIf="!emTelaDeLogin(); else somenteConteudo">
   <div class="app-shell">
-    <aside class="sidebar" [class.colapsada]="sidebarCollapsed()" (mouseenter)="expandirSidebar()"
-      (mouseleave)="recolherSidebar()">
+    <button type="button" class="botao-hamburguer" (click)="alternarMenuMobile()"
+      [attr.aria-label]="menuMobileAberto() ? 'Fechar menu' : 'Abrir menu'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="sidebar-overlay-mobile" *ngIf="menuMobileAberto()" (click)="fecharMenuMobile()"></div>
+
+    <aside class="sidebar" [class.colapsada]="sidebarCollapsed()" [class.aberta-mobile]="menuMobileAberto()"
+      (mouseenter)="expandirSidebar()" (mouseleave)="recolherSidebar()">
       <div class="sidebar-brand">
         <div class="logo">
           <img src="/logo.png" alt="Obra da Casa" class="logo-img">
@@ -226,7 +310,7 @@ ARQUIVO: src/app/app.component.html
         </div>
       </div>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" (click)="fecharMenuMobile()">
         <a routerLink="/dashboard" routerLinkActive="ativo">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -340,9 +424,7 @@ ARQUIVO: src/app/app.component.html
 </ng-template>
 
 
-==================================================
-ARQUIVO: src/app/app.component.spec.ts
-==================================================
+===== src/app/app.component.spec.ts =====
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 
@@ -367,9 +449,7 @@ describe('AppComponent', () => {
 });
 
 
-==================================================
-ARQUIVO: src/app/app.component.ts
-==================================================
+===== src/app/app.component.ts =====
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
@@ -387,6 +467,7 @@ export class AppComponent {
   title = 'Obra da Casa';
   sidebarCollapsed = signal(true);
   emTelaDeLogin = signal(false);
+  menuMobileAberto = signal(false);
 
   constructor(private router: Router, private auth: AuthService) {
     this.emTelaDeLogin.set(this.router.url.startsWith('/login'));
@@ -395,6 +476,7 @@ export class AppComponent {
       .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
       .subscribe(evento => {
         this.emTelaDeLogin.set(evento.urlAfterRedirects.startsWith('/login'));
+        this.menuMobileAberto.set(false);
       });
   }
 
@@ -406,6 +488,18 @@ export class AppComponent {
     this.sidebarCollapsed.set(true);
   }
 
+  abrirMenuMobile(): void {
+    this.menuMobileAberto.set(true);
+  }
+
+  fecharMenuMobile(): void {
+    this.menuMobileAberto.set(false);
+  }
+
+  alternarMenuMobile(): void {
+    this.menuMobileAberto.update(valor => !valor);
+  }
+
   sair(): void {
     this.auth.logout();
     this.router.navigate(['/login']);
@@ -413,12 +507,11 @@ export class AppComponent {
 }
 
 
-==================================================
-ARQUIVO: src/app/app.config.ts
-==================================================
+===== src/app/app.config.ts =====
 import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './core/auth.interceptor';
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 
@@ -430,15 +523,13 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' }
   ]
 };
 
 
-==================================================
-ARQUIVO: src/app/app.routes.ts
-==================================================
+===== src/app/app.routes.ts =====
 ﻿import { Routes } from '@angular/router';
 import { CalendarioComponent } from './calendario/calendario.component';
 import { GastosComponent } from './gastos/gastos.component';
@@ -449,6 +540,7 @@ import { PendenciasComponent } from './pendencias/pendencias.component';
 import { ListaComprasComponent } from './lista-compras/lista-compras.component';
 import { TimelineComponent } from './timeline/timeline.component';
 import { LoginComponent } from './login/login.component';
+import { PreviewModaisComponent } from './preview-modais/preview-modais.component';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -462,22 +554,55 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'financeiro', component: FinanceiroComponent, canActivate: [authGuard] },
   { path: 'timeline', component: TimelineComponent, canActivate: [authGuard] },
+  { path: 'preview-modais', component: PreviewModaisComponent },
   { path: 'historico', loadComponent: () => import('./historico/historico.component').then((m) => m.HistoricoComponent),
-}
+  }
 ];
 
 
-==================================================
-ARQUIVO: src/app/calendario/calendario.component.css
-==================================================
-.calendario-topo button {
-  font-size: 0.85rem;
+===== src/app/calendario/calendario.component.css =====
+.secundario.perigo {
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.secundario.perigo:hover {
+  background: #dc26261c;
+  border-color: #fca5a5;
+  color: #dc2626;
+}
+
+.calendario-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.calendario-nav:hover {
+  background: #f3f4f6;
+  color: var(--ink);
+}
+
+.calendario-nav:active {
+  background: #e5e7eb;
+}
+
+.calendario-nav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 
-==================================================
-ARQUIVO: src/app/calendario/calendario.component.html
-==================================================
+===== src/app/calendario/calendario.component.html =====
 <div style="margin-bottom:28px;">
   <h1>Calendário</h1>
   <p>Registro de dias trabalhados</p>
@@ -517,9 +642,17 @@ ARQUIVO: src/app/calendario/calendario.component.html
 
 <div class="painel">
   <div class="calendario-topo">
-    <button type="button" class="secundario" (click)="mesAnterior()">&larr; Anterior</button>
+    <button type="button" class="calendario-nav" (click)="mesAnterior()" aria-label="Mês anterior">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
     <h2>{{ nomeMes }} {{ ano }}</h2>
-    <button type="button" class="secundario" (click)="mesProximo()">Próximo &rarr;</button>
+    <button type="button" class="calendario-nav" (click)="mesProximo()" aria-label="Próximo mês">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
   </div>
 
   <div class="dias-semana">
@@ -558,21 +691,66 @@ ARQUIVO: src/app/calendario/calendario.component.html
     </div>
 
     <button type="submit">Salvar</button>
-    <button type="button" class="link" *ngIf="registroAtual()" (click)="excluir(registroAtual()?.id)">
-      excluir registro
+    <button type="button" class="secundario perigo" *ngIf="registroAtual()" (click)="abrirConfirmacaoExclusao(registroAtual()?.id)">
+      Excluir registro
     </button>
   </form>
 </div>
 
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvar"
+  titulo="Salvar registro?"
+  mensagem="Confirme para salvar o registro deste dia."
+  (cancelar)="cancelarSalvar()"
+  (confirmar)="confirmarSalvar()">
+</app-modal-confirmacao>
 
-==================================================
-ARQUIVO: src/app/calendario/calendario.component.ts
-==================================================
+<app-modal-sucesso
+  [visivel]="mostrarSucesso"
+  titulo="Registro salvo!"
+  mensagem="O registro do dia foi salvo com sucesso."
+  (fechar)="mostrarSucesso = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErro"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErro"
+  (fechar)="mostrarErro = false">
+</app-modal-erro>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoExcluir"
+  titulo="Excluir registro?"
+  mensagem="Essa ação não poderá ser desfeita."
+  (cancelar)="cancelarExclusao()"
+  (confirmar)="confirmarExclusao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoExclusao"
+  titulo="Registro excluído!"
+  mensagem="O registro deste dia foi removido com sucesso."
+  (fechar)="mostrarSucessoExclusao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroExclusao"
+  titulo="Erro ao excluir"
+  [mensagem]="mensagemErroExclusao"
+  (fechar)="mostrarErroExclusao = false">
+</app-modal-erro>
+
+
+===== src/app/calendario/calendario.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DiaTrabalhoService } from '../core/dia-trabalho.service';
 import { DiaTrabalho } from '../core/models';
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
 
 interface CelulaDia {
   dia: number;
@@ -588,7 +766,7 @@ const NOMES_MES = [
 @Component({
   selector: 'app-calendario',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalSucessoComponent, ModalErroComponent, ModalConfirmacaoComponent],
   templateUrl: './calendario.component.html',
   styleUrl: './calendario.component.css'
 })
@@ -604,6 +782,17 @@ export class CalendarioComponent implements OnInit {
   diasTrabalhados = 0;
 
   form: DiaTrabalho = { data: this.formatarData(new Date()), trabalhou: true, observacao: '' };
+
+  mostrarConfirmacaoSalvar = false;
+  mostrarSucesso = false;
+  mostrarErro = false;
+  mensagemErro = '';
+
+  mostrarConfirmacaoExcluir = false;
+  mostrarSucessoExclusao = false;
+  mostrarErroExclusao = false;
+  mensagemErroExclusao = '';
+  private idParaExcluir: number | null = null;
 
   ngOnInit(): void {
     this.carregarMes();
@@ -653,24 +842,65 @@ export class CalendarioComponent implements OnInit {
   }
 
   salvar(): void {
+    this.mostrarConfirmacaoSalvar = true;
+  }
+
+  confirmarSalvar(): void {
+    this.mostrarConfirmacaoSalvar = false;
     const existente = this.registros.find(r => r.data === this.form.data);
     const acao = existente?.id
       ? this.service.atualizar(existente.id, this.form)
       : this.service.criar(this.form);
 
-    acao.subscribe(() => this.carregarMes());
+    acao.subscribe({
+      next: () => {
+        this.carregarMes();
+        this.mostrarSucesso = true;
+      },
+      error: () => {
+        this.mensagemErro = 'Não foi possível salvar o registro deste dia. Tente novamente.';
+        this.mostrarErro = true;
+      }
+    });
+  }
+
+  cancelarSalvar(): void {
+    this.mostrarConfirmacaoSalvar = false;
   }
 
   registroAtual(): DiaTrabalho | undefined {
     return this.registros.find(r => r.data === this.form.data);
   }
 
-  excluir(id: number | undefined): void {
+  abrirConfirmacaoExclusao(id: number | undefined): void {
     if (!id) { return; }
-    this.service.excluir(id).subscribe(() => {
-      this.form = { data: this.form.data, trabalhou: true, observacao: '' };
-      this.carregarMes();
+    this.idParaExcluir = id;
+    this.mostrarConfirmacaoExcluir = true;
+  }
+
+  confirmarExclusao(): void {
+    if (!this.idParaExcluir) { return; }
+    const id = this.idParaExcluir;
+    this.mostrarConfirmacaoExcluir = false;
+
+    this.service.excluir(id).subscribe({
+      next: () => {
+        this.idParaExcluir = null;
+        this.form = { data: this.form.data, trabalhou: true, observacao: '' };
+        this.carregarMes();
+        this.mostrarSucessoExclusao = true;
+      },
+      error: () => {
+        this.idParaExcluir = null;
+        this.mensagemErroExclusao = 'Não foi possível excluir este registro. Tente novamente.';
+        this.mostrarErroExclusao = true;
+      }
     });
+  }
+
+  cancelarExclusao(): void {
+    this.mostrarConfirmacaoExcluir = false;
+    this.idParaExcluir = null;
   }
 
   classeCelula(celula: CelulaDia): string {
@@ -687,15 +917,18 @@ export class CalendarioComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/api-base.ts
-==================================================
-export const API_BASE = 'http://localhost:8080';
+===== src/app/core/api-base.ts =====
+// Em dev (ng serve em localhost) usa o backend local; em produção usa a API no Render.
+const LOCAL = 'http://localhost:8080';
+const PRODUCAO = 'https://obra-n15o.onrender.com';
+
+export const API_BASE =
+  typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? LOCAL
+    : PRODUCAO;
 
 
-==================================================
-ARQUIVO: src/app/core/auth.guard.ts
-==================================================
+===== src/app/core/auth.guard.ts =====
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
@@ -713,13 +946,25 @@ export const authGuard: CanActivateFn = () => {
 };
 
 
-==================================================
-ARQUIVO: src/app/core/auth.service.ts
-==================================================
+===== src/app/core/auth.interceptor.ts =====
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { AuthService } from './auth.service';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(AuthService).obterToken();
+  if (token) {
+    return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+  }
+  return next(req);
+};
+
+
+===== src/app/core/auth.service.ts =====
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { delay, tap } from 'rxjs/operators';
 import { API_BASE } from './api-base';
 
 const CHAVE_TOKEN = 'obra-da-casa:token';
@@ -743,7 +988,7 @@ export interface LoginResponse {
  * Quando o backend estiver pronto, troque MODO_MOCK para false para usar
  * a chamada real via HttpClient.
  */
-const MODO_MOCK = true;
+const MODO_MOCK = false;
 
 const EMAIL_MOCK = 'admin@gmail.com';
 const SENHA_MOCK = '12345678';
@@ -768,8 +1013,10 @@ export class AuthService {
       return throwError(() => new Error('Credenciais inválidas')).pipe(delay(400));
     }
 
-    // Fluxo real (quando MODO_MOCK = false)
-    return this.http.post<LoginResponse>(this.url, payload);
+    // Fluxo real
+    return this.http.post<LoginResponse>(this.url, payload).pipe(
+      tap(resp => this.salvarToken(resp.token))
+    );
   }
 
   logout(): void {
@@ -790,9 +1037,7 @@ export class AuthService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/categorias-orcamento.ts
-==================================================
+===== src/app/core/categorias-orcamento.ts =====
 import { CategoriaOrcamento } from './models';
 
 export const CATEGORIAS_ORCAMENTO: CategoriaOrcamento[] = [
@@ -875,57 +1120,37 @@ export const SUBCATEGORIAS_POR_CATEGORIA: Record<CategoriaOrcamento, string[]> =
 export const SUBCATEGORIA_OUTRO = 'OUTRO';
 
 
-==================================================
-ARQUIVO: src/app/core/comprovante.service.ts
-==================================================
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+===== src/app/core/comprovante.service.ts =====
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Comprovante } from './models';
-
-const CHAVE_STORAGE = 'obra-da-casa:comprovantes';
+import { API_BASE } from './api-base';
 
 @Injectable({ providedIn: 'root' })
 export class ComprovanteService {
+  private http = inject(HttpClient);
+  private url = `${API_BASE}/comprovantes`;
 
   listar(): Observable<Comprovante[]> {
-    return of(this.lerTodos());
+    return this.http.get<Comprovante[]>(this.url);
+  }
+
+  buscarPorGasto(gastoId: number): Observable<Comprovante> {
+    return this.http.get<Comprovante>(`${this.url}/gasto/${gastoId}`);
   }
 
   salvar(comprovante: Comprovante): Observable<Comprovante> {
-    const todos = this.lerTodos().filter(c => c.gastoId !== comprovante.gastoId);
-    todos.push(comprovante);
-    this.salvarTodos(todos);
-    return of(comprovante);
+    return this.http.post<Comprovante>(this.url, comprovante);
   }
 
   remover(gastoId: number): Observable<void> {
-    const todos = this.lerTodos().filter(c => c.gastoId !== gastoId);
-    this.salvarTodos(todos);
-    return of(undefined);
-  }
-
-  private lerTodos(): Comprovante[] {
-    const bruto = localStorage.getItem(CHAVE_STORAGE);
-    if (!bruto) { return []; }
-    try {
-      return JSON.parse(bruto) as Comprovante[];
-    } catch {
-      return [];
-    }
-  }
-
-  private salvarTodos(comprovantes: Comprovante[]): void {
-    try {
-      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(comprovantes));
-    } catch {
-    }
+    return this.http.delete<void>(`${this.url}/gasto/${gastoId}`);
   }
 }
 
 
-==================================================
-ARQUIVO: src/app/core/cotacao.service.ts
-==================================================
+===== src/app/core/cotacao.service.ts =====
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Cotacao } from './models';
@@ -996,9 +1221,7 @@ export class CotacaoService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/dia-trabalho.service.ts
-==================================================
+===== src/app/core/dia-trabalho.service.ts =====
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -1028,9 +1251,7 @@ export class DiaTrabalhoService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/etapa-gasto.service.ts
-==================================================
+===== src/app/core/etapa-gasto.service.ts =====
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { CategoriaOrcamento } from './models';
@@ -1083,9 +1304,7 @@ export class EtapaGastoService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/fornecedor.service.ts
-==================================================
+===== src/app/core/fornecedor.service.ts =====
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Fornecedor } from './models';
@@ -1141,9 +1360,7 @@ export class FornecedorService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/gasto.service.ts
-==================================================
+===== src/app/core/gasto.service.ts =====
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -1185,9 +1402,7 @@ export class GastoService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/lista-compras.service.ts
-==================================================
+===== src/app/core/lista-compras.service.ts =====
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ItemCompra } from './models';
@@ -1243,9 +1458,7 @@ export class ListaComprasService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/models.ts
-==================================================
+===== src/app/core/models.ts =====
 export interface DiaTrabalho {
   id?: number;
   data: string;
@@ -1385,9 +1598,7 @@ export interface ItemCompra {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/orcamento.service.ts
-==================================================
+===== src/app/core/orcamento.service.ts =====
 import { Injectable } from '@angular/core';
 import { Categoria, OrcamentoConfig } from './models';
 
@@ -1446,9 +1657,7 @@ export class OrcamentoService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/pdf/pdf-relatorio.service.ts
-==================================================
+===== src/app/core/pdf/pdf-relatorio.service.ts =====
 import { Injectable } from '@angular/core';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -2004,9 +2213,7 @@ export class PdfRelatorioService {
 }
 
 
-==================================================
-ARQUIVO: src/app/core/timeline.service.ts
-==================================================
+===== src/app/core/timeline.service.ts =====
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
 import { GastoService } from './gasto.service';
@@ -2171,14 +2378,10 @@ export class TimelineService {
 }
 
 
-==================================================
-ARQUIVO: src/app/dashboard/dashboard.component.css
-==================================================
+===== src/app/dashboard/dashboard.component.css =====
 :host {
   display: block;
 }
-
-/* ── Painéis lado a lado com a mesma altura ── */
 
 .painel-duplo {
     display: grid;
@@ -2193,9 +2396,6 @@ ARQUIVO: src/app/dashboard/dashboard.component.css
     height: 100%;
 }
 
-/* Lista de materiais: altura fixa equivalente a 8 linhas,
-   pra manter o card do mesmo tamanho mesmo com menos itens
-   e o paginador sempre na mesma posição (rodapé do card) */
 .materiais-lista {
     display: flex;
     flex-direction: column;
@@ -2255,10 +2455,25 @@ ARQUIVO: src/app/dashboard/dashboard.component.css
     margin-top: 3px;
 }
 
+@media (max-width: 900px) {
+    .painel-duplo {
+        grid-template-columns: 1fr;
+    }
+}
 
-==================================================
-ARQUIVO: src/app/dashboard/dashboard.component.html
-==================================================
+@media (max-width: 480px) {
+    .gasto-categoria-grid {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .materiais-lista {
+        min-height: 0;
+    }
+}
+
+
+===== src/app/dashboard/dashboard.component.html =====
 <div style="margin-bottom:28px;">
   <h1>Dashboard</h1>
   <p>Resumo geral de gastos e materiais</p>
@@ -2349,9 +2564,7 @@ ARQUIVO: src/app/dashboard/dashboard.component.html
 </div>
 
 
-==================================================
-ARQUIVO: src/app/dashboard/dashboard.component.ts
-==================================================
+===== src/app/dashboard/dashboard.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GastoService } from '../core/gasto.service';
@@ -2483,9 +2696,7 @@ export class DashboardComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/financeiro/financeiro.component.css
-==================================================
+===== src/app/financeiro/financeiro.component.css =====
 :host {
   display: block;
 }
@@ -2506,9 +2717,7 @@ ARQUIVO: src/app/financeiro/financeiro.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/financeiro/financeiro.component.html
-==================================================
+===== src/app/financeiro/financeiro.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Financeiro</h1>
@@ -2587,7 +2796,7 @@ ARQUIVO: src/app/financeiro/financeiro.component.html
     </div>
 
     <div class="form-rodape">
-      <button type="button" class="secundario" (click)="toggleForm()">Cancelar</button>
+      <button type="button" class="secundario" (click)="tentarFecharForm()">Cancelar</button>
       <button type="submit">Salvar orçamento</button>
     </div>
   </form>
@@ -2629,10 +2838,38 @@ ARQUIVO: src/app/financeiro/financeiro.component.html
   </div>
 </div>
 
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSair"
+  titulo="Sair sem salvar?"
+  mensagem="Você alterou informações deste orçamento que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSair()"
+  (confirmar)="confirmarSairSemSalvar()">
+</app-modal-confirmacao>
 
-==================================================
-ARQUIVO: src/app/financeiro/financeiro.component.ts
-==================================================
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvar"
+  titulo="Salvar orçamento?"
+  mensagem="Confirme para salvar as alterações feitas na configuração do orçamento."
+  (cancelar)="cancelarSalvar()"
+  (confirmar)="confirmarSalvar()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucesso"
+  titulo="Orçamento salvo!"
+  mensagem="A configuração do orçamento foi salva com sucesso."
+  (fechar)="mostrarSucesso = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErro"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErro"
+  (fechar)="mostrarErro = false">
+</app-modal-erro>
+
+
+===== src/app/financeiro/financeiro.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -2640,6 +2877,9 @@ import { GastoService } from '../core/gasto.service';
 import { OrcamentoService } from '../core/orcamento.service';
 import { Categoria, Dashboard, Gasto, OrcamentoConfig, ResumoGastos } from '../core/models';
 import { PdfRelatorioService, formatarMoedaPdf } from '../core/pdf/pdf-relatorio.service';
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
 
 const CATEGORIA_LABEL: Record<Categoria, string> = {
   MATERIAL: 'Material',
@@ -2681,7 +2921,13 @@ interface LinhaCategoria {
 @Component({
   selector: 'app-financeiro',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ModalSucessoComponent,
+    ModalErroComponent,
+    ModalConfirmacaoComponent
+  ],
   templateUrl: './financeiro.component.html',
   styleUrl: './financeiro.component.css'
 })
@@ -2703,6 +2949,13 @@ export class FinanceiroComponent implements OnInit {
   gastosPorMes: GastoMes[] = [];
 
   mostrarForm = false;
+  private snapshotForm = '';
+
+  mostrarConfirmacaoSair = false;
+  mostrarConfirmacaoSalvar = false;
+  mostrarSucesso = false;
+  mostrarErro = false;
+  mensagemErro = '';
 
   ngOnInit(): void {
     this.config = this.orcamentoService.obterConfig();
@@ -2778,14 +3031,66 @@ export class FinanceiroComponent implements OnInit {
   }
 
   toggleForm(): void {
+    if (this.mostrarForm) {
+      this.tentarFecharForm();
+    } else {
+      this.abrirForm();
+    }
+  }
+
+  private abrirForm(): void {
+    this.mostrarForm = true;
     this.form = this.clonarConfig(this.config);
-    this.mostrarForm = !this.mostrarForm;
+    this.snapshotForm = JSON.stringify(this.form);
+  }
+
+  private houveAlteracoes(): boolean {
+    return JSON.stringify(this.form) !== this.snapshotForm;
+  }
+
+  tentarFecharForm(): void {
+    if (this.houveAlteracoes()) {
+      this.mostrarConfirmacaoSair = true;
+    } else {
+      this.fecharForm();
+    }
+  }
+
+  confirmarSairSemSalvar(): void {
+    this.mostrarConfirmacaoSair = false;
+    this.fecharForm();
+  }
+
+  cancelarSair(): void {
+    this.mostrarConfirmacaoSair = false;
+  }
+
+  private fecharForm(): void {
+    this.mostrarForm = false;
+    this.form = this.clonarConfig(this.config);
+    this.snapshotForm = '';
   }
 
   salvar(): void {
-    this.orcamentoService.salvarConfig(this.form);
-    this.config = this.clonarConfig(this.form);
-    this.mostrarForm = false;
+    this.mostrarConfirmacaoSalvar = true;
+  }
+
+  confirmarSalvar(): void {
+    this.mostrarConfirmacaoSalvar = false;
+
+    try {
+      this.orcamentoService.salvarConfig(this.form);
+      this.config = this.clonarConfig(this.form);
+      this.fecharForm();
+      this.mostrarSucesso = true;
+    } catch {
+      this.mensagemErro = 'Não foi possível salvar o orçamento. Tente novamente.';
+      this.mostrarErro = true;
+    }
+  }
+
+  cancelarSalvar(): void {
+    this.mostrarConfirmacaoSalvar = false;
   }
 
   exportarPdf(): void {
@@ -2863,9 +3168,7 @@ export class FinanceiroComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/gastos/gastos.component.css
-==================================================
+===== src/app/gastos/gastos.component.css =====
 :host {
   display: block;
 }
@@ -2948,10 +3251,6 @@ ARQUIVO: src/app/gastos/gastos.component.css
   text-decoration: underline;
 }
 
-/* Ajustes do status de entrega dentro da tabela de gastos:
-   cor neutra (cinza), tamanho reduzido, e alinhado ao lado da
-   categoria em uma única linha, sem quebrar. */
-
 .tabela-gastos .celula-categoria {
   flex-direction: row;
   align-items: center;
@@ -2974,8 +3273,6 @@ ARQUIVO: src/app/gastos/gastos.component.css
   color: #1f2937;
 }
 
-/* Sobrescreve as cores por estado (retirado/a caminho/entregue)
-   apenas dentro da tabela, mantendo todas no mesmo cinza neutro. */
 .tabela-gastos .tag.status-material.status-retirado,
 .tabela-gastos .tag.status-material.status-caminho,
 .tabela-gastos .tag.status-material.status-entregue {
@@ -2983,7 +3280,6 @@ ARQUIVO: src/app/gastos/gastos.component.css
   color: #4b5563;
 }
 
-/* Ajustes para os 3 botões de ação caberem sem gerar rolagem horizontal */
 .tabela-gastos th.col-acoes,
 .tabela-gastos td.col-acoes {
   padding-left: 6px;
@@ -3101,7 +3397,6 @@ ARQUIVO: src/app/gastos/gastos.component.css
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* Botão "Anexar arquivo" do comprovante — outline, ícone + texto, sem preenchimento */
 .campo .botao-anexar-arquivo {
   display: inline-flex;
   align-items: center;
@@ -3144,9 +3439,6 @@ ARQUIVO: src/app/gastos/gastos.component.css
   border: 0;
 }
 
-/* Botão "ver parcelas" — abre um popover flutuante (ver .popover-parcelas
-   abaixo) em vez do antigo <details>, que empurrava a linha da tabela
-   inteira pra baixo e deixava espaço vazio sobrando nas outras células. */
 .botao-ver-parcelas {
   display: inline-flex;
   align-items: center;
@@ -3241,9 +3533,7 @@ ARQUIVO: src/app/gastos/gastos.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/gastos/gastos.component.html
-==================================================
+===== src/app/gastos/gastos.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Gastos da obra</h1>
@@ -3356,7 +3646,7 @@ ARQUIVO: src/app/gastos/gastos.component.html
     </div>
 
     <div class="form-rodape">
-      <button type="button" class="secundario" (click)="toggleForm()">Cancelar</button>
+      <button type="button" class="secundario" (click)="tentarFecharFormNovo()">Cancelar</button>
       <button type="submit">Adicionar</button>
     </div>
   </form>
@@ -3457,7 +3747,7 @@ ARQUIVO: src/app/gastos/gastos.component.html
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
             </svg>
           </button>
-          <button type="button" class="icone perigo" title="Excluir" aria-label="Excluir" (click)="excluir(gasto.id)">
+          <button type="button" class="icone perigo" title="Excluir" aria-label="Excluir" (click)="abrirConfirmacaoExclusao(gasto.id)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 6h18"></path>
               <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -3490,7 +3780,7 @@ ARQUIVO: src/app/gastos/gastos.component.html
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="editandoId" (click)="fecharModal()">
+<div class="modal-overlay" *ngIf="editandoId" (click)="tentarFecharModal()">
   <div class="modal" (click)="$event.stopPropagation()">
     <h2>Editar gasto</h2>
     <form class="form-gasto form-modal" (ngSubmit)="salvarEdicao()">
@@ -3560,7 +3850,7 @@ ARQUIVO: src/app/gastos/gastos.component.html
       </div>
 
       <div class="modal-acoes">
-        <button type="button" class="secundario" (click)="fecharModal()">Cancelar</button>
+        <button type="button" class="secundario" (click)="tentarFecharModal()">Cancelar</button>
         <button type="submit">Salvar edição</button>
       </div>
     </form>
@@ -3680,10 +3970,90 @@ ARQUIVO: src/app/gastos/gastos.component.html
   </ul>
 </div>
 
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSair"
+  titulo="Sair sem salvar?"
+  mensagem="Você alterou informações deste gasto que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSair()"
+  (confirmar)="confirmarSairSemSalvar()">
+</app-modal-confirmacao>
 
-==================================================
-ARQUIVO: src/app/gastos/gastos.component.ts
-==================================================
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvar"
+  titulo="Salvar alterações?"
+  mensagem="Confirme para salvar as alterações feitas neste gasto."
+  (cancelar)="cancelarSalvarEdicao()"
+  (confirmar)="confirmarSalvarEdicao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoEdicao"
+  titulo="Gasto atualizado!"
+  mensagem="As alterações foram salvas com sucesso."
+  (fechar)="mostrarSucessoEdicao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroEdicao"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErroEdicao"
+  (fechar)="mostrarErroEdicao = false">
+</app-modal-erro>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSairNovo"
+  titulo="Sair sem salvar?"
+  mensagem="Você preencheu informações deste novo gasto que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSairNovo()"
+  (confirmar)="confirmarSairSemSalvarNovo()">
+</app-modal-confirmacao>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvarNovo"
+  titulo="Adicionar gasto?"
+  mensagem="Confirme para adicionar este novo gasto à lista."
+  (cancelar)="cancelarSalvarNovo()"
+  (confirmar)="confirmarSalvarNovo()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoNovo"
+  titulo="Gasto adicionado!"
+  mensagem="O novo gasto foi salvo com sucesso."
+  (fechar)="mostrarSucessoNovo = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroNovo"
+  titulo="Erro ao adicionar"
+  [mensagem]="mensagemErroNovo"
+  (fechar)="mostrarErroNovo = false">
+</app-modal-erro>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoExcluir"
+  titulo="Excluir gasto?"
+  mensagem="Essa ação não poderá ser desfeita."
+  (cancelar)="cancelarExclusao()"
+  (confirmar)="confirmarExclusao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoExclusao"
+  titulo="Gasto excluído!"
+  mensagem="O gasto foi removido com sucesso."
+  (fechar)="mostrarSucessoExclusao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroExclusao"
+  titulo="Erro ao excluir"
+  [mensagem]="mensagemErroExclusao"
+  (fechar)="mostrarErroExclusao = false">
+</app-modal-erro>
+
+
+===== src/app/gastos/gastos.component.ts =====
 import { Component, ElementRef, HostListener, Input, OnDestroy, OnInit, forwardRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -3692,6 +4062,9 @@ import { ComprovanteService } from '../core/comprovante.service';
 import { Categoria, Comprovante, Gasto, ResumoGastos, StatusMaterial } from '../core/models';
 import { PdfRelatorioService, formatarDataPdf, formatarMoedaPdf } from '../core/pdf/pdf-relatorio.service';
 import { DetalheModalComponent, GrupoDetalhe } from '../shared/detalhe-modal/detalhe-modal.component';
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
 
 export interface DropdownOpcao {
   value: string;
@@ -4090,7 +4463,15 @@ const FILTRO_STATUS_ORDEM: FiltroStatus[] = ['todos', 'pago', 'pendente'];
 @Component({
   selector: 'app-gastos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownSelectComponent, DetalheModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DropdownSelectComponent,
+    DetalheModalComponent,
+    ModalSucessoComponent,
+    ModalErroComponent,
+    ModalConfirmacaoComponent
+  ],
   templateUrl: './gastos.component.html',
   styleUrl: './gastos.component.css'
 })
@@ -4114,23 +4495,36 @@ export class GastosComponent implements OnInit {
 
   mostrarForm = false;
   form: Gasto = this.formVazio();
+  private snapshotNovo = '';
+
+  mostrarConfirmacaoSairNovo = false;
+  mostrarConfirmacaoSalvarNovo = false;
+  mostrarSucessoNovo = false;
+  mostrarErroNovo = false;
+  mensagemErroNovo = '';
 
   editandoId: number | null = null;
   editForm: Gasto = this.formVazio();
+
+  mostrarConfirmacaoSair = false;
+  mostrarConfirmacaoSalvar = false;
+  mostrarSucessoEdicao = false;
+  mostrarErroEdicao = false;
+  mensagemErroEdicao = '';
+  private snapshotEdicao = '';
+
+  mostrarConfirmacaoExcluir = false;
+  mostrarSucessoExclusao = false;
+  mostrarErroExclusao = false;
+  mensagemErroExclusao = '';
+  private idParaExcluir: number | null = null;
 
   comprovantesPorGasto: Record<number, Comprovante> = {};
   anexoGastoId: number | null = null;
   anexoErro = '';
   anexoCarregando = false;
   imagemExpandida: string | null = null;
-
-  // --- Detalhes ---
   detalhesId: number | null = null;
-
-  // --- Popover de parcelas (substitui o antigo <details>, que empurrava
-  // a linha da tabela inteira pra baixo). Mesma estratégia de
-  // posicionamento do app-dropdown-select acima: mede o botão clicado
-  // com getBoundingClientRect() e posiciona um elemento fixed por cima. ---
   parcelasAbertoId: number | null = null;
   parcelasPosicao: { top: number; left: number; width: number; maxHeight: number } =
     { top: 0, left: 0, width: 260, maxHeight: 280 };
@@ -4162,10 +4556,44 @@ export class GastosComponent implements OnInit {
   }
 
   toggleForm(): void {
-    this.mostrarForm = !this.mostrarForm;
-    if (!this.mostrarForm) {
-      this.form = this.formVazio();
+    if (this.mostrarForm) {
+      this.tentarFecharFormNovo();
+    } else {
+      this.abrirFormNovo();
     }
+  }
+
+  private abrirFormNovo(): void {
+    this.mostrarForm = true;
+    this.form = this.formVazio();
+    this.snapshotNovo = JSON.stringify(this.form);
+  }
+
+  private houveAlteracoesNoNovo(): boolean {
+    return JSON.stringify(this.form) !== this.snapshotNovo;
+  }
+
+  tentarFecharFormNovo(): void {
+    if (this.houveAlteracoesNoNovo()) {
+      this.mostrarConfirmacaoSairNovo = true;
+    } else {
+      this.fecharFormNovo();
+    }
+  }
+
+  confirmarSairSemSalvarNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+    this.fecharFormNovo();
+  }
+
+  cancelarSairNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+  }
+
+  private fecharFormNovo(): void {
+    this.mostrarForm = false;
+    this.form = this.formVazio();
+    this.snapshotNovo = '';
   }
 
   categoriaLabel(categoria: Categoria): string {
@@ -4300,15 +4728,31 @@ export class GastosComponent implements OnInit {
   }
 
   salvar(): void {
+    this.mostrarConfirmacaoSalvarNovo = true;
+  }
+
+  confirmarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
+
     if (!this.form.parcelado) {
       this.form.numeroParcelas = 1;
     }
 
-    this.service.criar(this.form).subscribe(() => {
-      this.mostrarForm = false;
-      this.form = this.formVazio();
-      this.carregar();
+    this.service.criar(this.form).subscribe({
+      next: () => {
+        this.fecharFormNovo();
+        this.carregar();
+        this.mostrarSucessoNovo = true;
+      },
+      error: () => {
+        this.mensagemErroNovo = 'Não foi possível salvar este gasto. Tente novamente.';
+        this.mostrarErroNovo = true;
+      }
     });
+  }
+
+  cancelarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
   }
 
   editar(gasto: Gasto): void {
@@ -4318,36 +4762,101 @@ export class GastosComponent implements OnInit {
       diaVencimento: gasto.diaVencimento ?? 12,
       statusMaterial: gasto.statusMaterial ?? 'RETIRADO'
     };
+    this.snapshotEdicao = JSON.stringify(this.editForm);
+  }
+
+  private houveAlteracoesNaEdicao(): boolean {
+    return JSON.stringify(this.editForm) !== this.snapshotEdicao;
+  }
+
+  tentarFecharModal(): void {
+    if (this.houveAlteracoesNaEdicao()) {
+      this.mostrarConfirmacaoSair = true;
+    } else {
+      this.fecharModal();
+    }
+  }
+
+  confirmarSairSemSalvar(): void {
+    this.mostrarConfirmacaoSair = false;
+    this.fecharModal();
+  }
+
+  cancelarSair(): void {
+    this.mostrarConfirmacaoSair = false;
   }
 
   salvarEdicao(): void {
     if (!this.editandoId) { return; }
+    this.mostrarConfirmacaoSalvar = true;
+  }
+
+  confirmarSalvarEdicao(): void {
+    if (!this.editandoId) { return; }
+    this.mostrarConfirmacaoSalvar = false;
+
     if (!this.editForm.parcelado) {
       this.editForm.numeroParcelas = 1;
     }
 
-    this.service.atualizar(this.editandoId, this.editForm).subscribe(() => {
-      this.fecharModal();
-      this.carregar();
+    this.service.atualizar(this.editandoId, this.editForm).subscribe({
+      next: () => {
+        this.fecharModal();
+        this.carregar();
+        this.mostrarSucessoEdicao = true;
+      },
+      error: () => {
+        this.mensagemErroEdicao = 'Não foi possível salvar as alterações deste gasto. Tente novamente.';
+        this.mostrarErroEdicao = true;
+      }
     });
+  }
+
+  cancelarSalvarEdicao(): void {
+    this.mostrarConfirmacaoSalvar = false;
   }
 
   fecharModal(): void {
     this.editandoId = null;
     this.editForm = this.formVazio();
+    this.snapshotEdicao = '';
+  }
+
+  abrirConfirmacaoExclusao(id: number | undefined): void {
+    if (!id) { return; }
+    this.idParaExcluir = id;
+    this.mostrarConfirmacaoExcluir = true;
+  }
+
+  confirmarExclusao(): void {
+    if (!this.idParaExcluir) { return; }
+    const id = this.idParaExcluir;
+    this.mostrarConfirmacaoExcluir = false;
+
+    this.service.excluir(id).subscribe({
+      next: () => {
+        this.idParaExcluir = null;
+        this.carregar();
+        this.mostrarSucessoExclusao = true;
+      },
+      error: () => {
+        this.idParaExcluir = null;
+        this.mensagemErroExclusao = 'Não foi possível excluir este gasto. Tente novamente.';
+        this.mostrarErroExclusao = true;
+      }
+    });
+  }
+
+  // Usuário decidiu não excluir (voltou do modal de confirmação).
+  cancelarExclusao(): void {
+    this.mostrarConfirmacaoExcluir = false;
+    this.idParaExcluir = null;
   }
 
   pagar(gastoId: number | undefined, parcelaId: number): void {
     if (!gastoId) { return; }
     this.service.pagarParcela(gastoId, parcelaId).subscribe(() => this.carregar());
   }
-
-  excluir(id: number | undefined): void {
-    if (!id) { return; }
-    this.service.excluir(id).subscribe(() => this.carregar());
-  }
-
-  // --- Comprovantes ---
 
   temComprovante(gastoId: number | undefined): boolean {
     return !!gastoId && !!this.comprovantesPorGasto[gastoId];
@@ -4426,8 +4935,6 @@ export class GastosComponent implements OnInit {
     this.imagemExpandida = null;
   }
 
-  // --- Detalhes (modal reutilizável) ---
-
   abrirDetalhes(gasto: Gasto): void {
     this.detalhesId = gasto.id ?? null;
     this.fecharParcelas();
@@ -4472,6 +4979,7 @@ export class GastosComponent implements OnInit {
     if (gasto.parcelas && gasto.parcelas.length > 0) {
       grupos.push({
         titulo: gasto.parcelado ? `Parcelas (${gasto.numeroParcelas}x)` : 'Pagamento à vista',
+        compacto: true,
         campos: gasto.parcelas.map(parcela => ({
           label: `Parcela #${parcela.numero}`,
           valor: `${this.formatarMoedaExibicao(parcela.valor)} · vence ${this.formatarDataExibicao(parcela.vencimento)}${parcela.pago ? ' · paga' : ' · pendente'}`
@@ -4483,7 +4991,9 @@ export class GastosComponent implements OnInit {
     grupos.push({
       titulo: 'Comprovante',
       campos: [
-        { label: 'Arquivo', valor: comprovante ? comprovante.nomeArquivo : 'Nenhum comprovante anexado' }
+        comprovante
+          ? { label: 'Arquivo', valor: comprovante.nomeArquivo, arquivo: true }
+          : { label: 'Arquivo', valor: 'Nenhum comprovante anexado' }
       ]
     });
 
@@ -4514,8 +5024,6 @@ export class GastosComponent implements OnInit {
       responsavelRecebimento: ''
     };
   }
-
-  // --- Popover de parcelas ---
 
   get gastoParcelasAberto(): Gasto | null {
     if (this.parcelasAbertoId === null) { return null; }
@@ -4588,13 +5096,7 @@ export class GastosComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/historico/auditoria.model.ts
-==================================================
-// auditoria.model.ts
-// Tipos usados pela tela de Histórico de Auditoria.
-// O back-end deve devolver os eventos nesse formato (ver contrato no final do arquivo).
-
+===== src/app/historico/auditoria.model.ts =====
 export type AcaoAuditoria = 'CRIACAO' | 'EDICAO' | 'EXCLUSAO';
 
 export interface AuditoriaEvento {
@@ -4602,25 +5104,25 @@ export interface AuditoriaEvento {
   usuarioId: string;
   usuarioNome: string;
 
-  entidade: string;          // ex: 'gasto' | 'item_compra' | 'orcamento'
+  entidade: string;
   entidadeId: string;
-  entidadeDescricao?: string; // rótulo amigável, ex: "Cimento", "Rejunte cinza"
+  entidadeDescricao?: string;
 
   acao: AcaoAuditoria;
-  descricao: string;          // texto pronto vindo do backend, ex: "Alterou o status para Comprado"
+  descricao: string;
 
   dadosAnteriores?: Record<string, unknown> | null;
   dadosNovos?: Record<string, unknown> | null;
 
-  criadoEm: string;           // ISO 8601
+  criadoEm: string;
 }
 
 export interface FiltroAuditoria {
   usuarioId?: string;
   entidade?: string;
   acao?: AcaoAuditoria;
-  dataInicio?: string; // yyyy-MM-dd
-  dataFim?: string;    // yyyy-MM-dd
+  dataInicio?: string;
+  dataFim?: string;
   busca?: string;
   pagina: number;
   tamanhoPagina: number;
@@ -4639,31 +5141,14 @@ export interface UsuarioResumo {
 }
 
 export interface EntidadeResumo {
-  chave: string;   // 'gasto', 'item_compra', ...
-  rotulo: string;  // 'Gastos', 'Lista de compras', ...
+  chave: string;
+  rotulo: string;
 }
 
-/*
- * CONTRATO ESPERADO DO BACK-END
- * ------------------------------
- * GET /api/auditoria
- *   Query params: usuarioId?, entidade?, acao?, dataInicio?, dataFim?, busca?, pagina, tamanhoPagina
- *   200 -> RespostaPaginada<AuditoriaEvento>
- *
- * GET /api/auditoria/usuarios
- *   200 -> UsuarioResumo[]   (para popular o filtro de usuário)
- *
- * GET /api/auditoria/entidades
- *   200 -> EntidadeResumo[]  (para popular o filtro de módulo/entidade)
- *
- * GET /api/auditoria/:entidade/:entidadeId
- *   200 -> AuditoriaEvento[] (histórico de um registro específico, usado no modal de detalhes)
- */
 
 
-==================================================
-ARQUIVO: src/app/historico/auditoria.service.ts
-==================================================
+
+===== src/app/historico/auditoria.service.ts =====
 // auditoria.service.ts
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -4675,11 +5160,12 @@ import {
   RespostaPaginada,
   UsuarioResumo,
 } from './auditoria.model';
+import { API_BASE } from '../core/api-base';
 
 @Injectable({ providedIn: 'root' })
 export class AuditoriaService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/auditoria'; // ajuste para a URL real da API
+  private readonly baseUrl = `${API_BASE}/auditoria`;
 
   listar(filtro: FiltroAuditoria): Observable<RespostaPaginada<AuditoriaEvento>> {
     let params = new HttpParams()
@@ -4710,16 +5196,7 @@ export class AuditoriaService {
 }
 
 
-==================================================
-ARQUIVO: src/app/historico/historico.component.css
-==================================================
-/* historico.component.css
-   Só o que não existe ainda no styles.css global do projeto.
-   Tudo que já tem padrão no site (.painel, .tag, .paginador,
-   input/select, button.secundario, details/summary, app-dropdown-select)
-   é reaproveitado direto no template, sem redefinir aqui. */
-
-/* ---------- filtros ---------- */
+===== src/app/historico/historico.component.css =====
 .filtros-linha {
   display: flex;
   flex-wrap: wrap;
@@ -4737,8 +5214,6 @@ ARQUIVO: src/app/historico/historico.component.css
   flex: 1 1 220px;
 }
 
-/* Campos de data: largura fixa, não crescem pra preencher a linha
-   quando sobram sozinhos no fim de uma quebra do flex-wrap. */
 .filtros-linha .campo.data {
   flex: 0 0 160px;
   min-width: 160px;
@@ -4749,12 +5224,6 @@ ARQUIVO: src/app/historico/historico.component.css
   min-width: 0;
 }
 
-/* ---------- container de altura mínima fixa (cabe 6 registros fechados
-   sem sobrar espaço), mas que CRESCE se algum "Ver o que mudou" abrir e
-   o conteúdo não couber — sem cortar nada. Ao fechar, volta ao tamanho
-   normal sozinho, já que é só o fluxo normal do documento (min-height,
-   sem overflow escondendo nada). Paginador sempre logo depois do
-   conteúdo, nunca "solto" longe dele. ---------- */
 .historico-wrap {
   padding: 0;
   overflow: visible;
@@ -4781,12 +5250,10 @@ ARQUIVO: src/app/historico/historico.component.css
   padding: 40px 0;
 }
 
-/* ---------- badges de ação (mesma linguagem visual das .tag existentes) ---------- */
 .tag.acao-criacao { background: #d1fae5; color: #047857; }
 .tag.acao-edicao  { background: #fef3c7; color: #b45309; }
 .tag.acao-exclusao { background: #fee2e2; color: #991b1b; }
 
-/* ---------- linha do tempo ---------- */
 .grupo-dia {
   margin-bottom: 24px;
 }
@@ -4905,7 +5372,6 @@ ARQUIVO: src/app/historico/historico.component.css
   display: none;
 }
 
-/* ---------- diff campo-a-campo (reaproveita o padrão da .parcelas-lista) ---------- */
 .diff {
   margin: 8px 0 0;
   padding: 0;
@@ -4957,9 +5423,7 @@ ARQUIVO: src/app/historico/historico.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/historico/historico.component.html
-==================================================
+===== src/app/historico/historico.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Histórico de alterações</h1>
@@ -5157,10 +5621,7 @@ ARQUIVO: src/app/historico/historico.component.html
 </div>
 
 
-==================================================
-ARQUIVO: src/app/historico/historico.component.ts
-==================================================
-// historico.component.ts
+===== src/app/historico/historico.component.ts =====
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   Component,
@@ -5189,162 +5650,12 @@ interface GrupoDeDia {
   eventos: AuditoriaEvento[];
 }
 
-// ---------------------------------------------------------------------------
-// DADOS FICTÍCIOS — só para visualizar a tela enquanto o back-end de
-// auditoria não está pronto. Quando os endpoints reais existirem, apague
-// esta constante e as duas linhas marcadas com "MOCK" lá embaixo.
-// ---------------------------------------------------------------------------
-const EVENTOS_FICTICIOS: AuditoriaEvento[] = [
-  {
-    id: 'f1',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'gasto',
-    entidadeId: '101',
-    entidadeDescricao: 'Cimento CP-II 50kg',
-    acao: 'CRIACAO',
-    descricao: 'Criou o gasto "Cimento CP-II 50kg" no valor de R$ 320,00',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 20).toISOString(),
-  },
-  {
-    id: 'f2',
-    usuarioId: '2',
-    usuarioNome: 'Maria',
-    entidade: 'item_compra',
-    entidadeId: '55',
-    entidadeDescricao: 'Rejunte cinza',
-    acao: 'EDICAO',
-    descricao: 'Marcou "Rejunte cinza" como comprado',
-    dadosAnteriores: { status: 'Pendente' },
-    dadosNovos: { status: 'Comprado' },
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
-  },
-  {
-    id: 'f3',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'orcamento',
-    entidadeId: '12',
-    entidadeDescricao: 'Reforma do banheiro',
-    acao: 'EDICAO',
-    descricao: 'Atualizou o orçamento "Reforma do banheiro"',
-    dadosAnteriores: { valorTotal: 8500, prazoDias: 30 },
-    dadosNovos: { valorTotal: 9200, prazoDias: 35 },
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
-  },
-  {
-    id: 'f4',
-    usuarioId: '2',
-    usuarioNome: 'Maria',
-    entidade: 'item_compra',
-    entidadeId: '58',
-    entidadeDescricao: 'Fio elétrico 10 Amarelo',
-    acao: 'CRIACAO',
-    descricao: 'Adicionou o item "Fio elétrico 10 Amarelo" à lista de compras',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
-  },
-  {
-    id: 'f5',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'gasto',
-    entidadeId: '98',
-    entidadeDescricao: 'Frete de material',
-    acao: 'EXCLUSAO',
-    descricao: 'Excluiu o gasto "Frete de material" lançado por engano',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
-  },
-  {
-    id: 'f6',
-    usuarioId: '2',
-    usuarioNome: 'Maria',
-    entidade: 'gasto',
-    entidadeId: '99',
-    entidadeDescricao: 'Pedreiro - diária',
-    acao: 'CRIACAO',
-    descricao: 'Criou o gasto "Pedreiro - diária" no valor de R$ 180,00',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
-  },
-  {
-    id: 'f7',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'item_compra',
-    entidadeId: '60',
-    entidadeDescricao: 'Tinta branca 18L',
-    acao: 'CRIACAO',
-    descricao: 'Adicionou o item "Tinta branca 18L" à lista de compras',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 55).toISOString(),
-  },
-  {
-    id: 'f8',
-    usuarioId: '2',
-    usuarioNome: 'Maria',
-    entidade: 'orcamento',
-    entidadeId: '13',
-    entidadeDescricao: 'Pintura externa',
-    acao: 'EDICAO',
-    descricao: 'Atualizou o orçamento "Pintura externa"',
-    dadosAnteriores: { valorTotal: 4200 },
-    dadosNovos: { valorTotal: 4600 },
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 60).toISOString(),
-  },
-  {
-    id: 'f9',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'gasto',
-    entidadeId: '102',
-    entidadeDescricao: 'Areia média m³',
-    acao: 'CRIACAO',
-    descricao: 'Criou o gasto "Areia média m³" no valor de R$ 210,00',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 70).toISOString(),
-  },
-  {
-    id: 'f10',
-    usuarioId: '2',
-    usuarioNome: 'Maria',
-    entidade: 'item_compra',
-    entidadeId: '61',
-    entidadeDescricao: 'Torneira monocomando',
-    acao: 'EXCLUSAO',
-    descricao: 'Excluiu o item "Torneira monocomando" da lista, comprado por engano em duplicidade',
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 78).toISOString(),
-  },
-  {
-    id: 'f11',
-    usuarioId: '1',
-    usuarioNome: 'Henrique',
-    entidade: 'orcamento',
-    entidadeId: '14',
-    entidadeDescricao: 'Elétrica geral',
-    acao: 'EDICAO',
-    descricao: 'Atualizou o orçamento "Elétrica geral"',
-    dadosAnteriores: { prazoDias: 20 },
-    dadosNovos: { prazoDias: 25 },
-    criadoEm: new Date(Date.now() - 1000 * 60 * 60 * 90).toISOString(),
-  },
-];
-
-const USUARIOS_FICTICIOS: UsuarioResumo[] = [
-  { id: '1', nome: 'Henrique' },
-  { id: '2', nome: 'Maria' },
-];
-
-const ENTIDADES_FICTICIAS: EntidadeResumo[] = [
-  { chave: 'gasto', rotulo: 'Gastos' },
-  { chave: 'item_compra', rotulo: 'Lista de compras' },
-  { chave: 'orcamento', rotulo: 'Orçamentos' },
-];
-
 const ROTULOS_ACAO: Record<AcaoAuditoria, string> = {
   CRIACAO: 'Criação',
   EDICAO: 'Edição',
   EXCLUSAO: 'Exclusão',
 };
 
-// Opções fixas do dropdown de ação — mesmo formato DropdownOpcao usado
-// em todos os outros filtros do sistema (app-dropdown-select).
 const ACAO_OPTIONS: DropdownOpcao[] = [
   { value: '', label: 'Todas as ações' },
   { value: 'CRIACAO', label: 'Só criações' },
@@ -5367,8 +5678,6 @@ export class HistoricoComponent implements OnInit {
   readonly acaoOptions = ACAO_OPTIONS;
 
   readonly tamanhoPagina = 6;
-
-  // ---- estado ----
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly eventos = signal<AuditoriaEvento[]>([]);
@@ -5378,8 +5687,6 @@ export class HistoricoComponent implements OnInit {
   readonly usuarios = signal<UsuarioResumo[]>([]);
   readonly entidades = signal<EntidadeResumo[]>([]);
 
-  // ---- opções dos dropdowns (mesmo componente app-dropdown-select
-  // usado em Lista de compras / Orçamentos / Gastos) ----
   readonly usuarioOptions = computed<DropdownOpcao[]>(() => [
     { value: '', label: 'Todos os usuários' },
     ...this.usuarios().map((usuario) => ({ value: usuario.id, label: usuario.nome })),
@@ -5486,8 +5793,6 @@ export class HistoricoComponent implements OnInit {
     return resultado;
   }
 
-  // Converte "valorTotal" / "prazo_dias" em "Valor total" / "Prazo dias" —
-  // sem isso o CSS (text-transform: uppercase) grudava tudo: "VALORTOTAL".
   private rotuloCampo(campo: string): string {
     const comEspacos = campo
       .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -5521,43 +5826,12 @@ export class HistoricoComponent implements OnInit {
           this.carregando.set(false);
         },
         error: () => {
-          // MOCK: o back-end ainda não está pronto — aplica os filtros
-          // localmente sobre os dados fictícios (em vez de sempre devolver
-          // a lista inteira). Remover este bloco quando a API existir de
-          // verdade, já que o filtro passará a ser feito no servidor.
-          const filtrados = this.filtrarEventosFicticios(filtro);
-          const inicio = (this.pagina() - 1) * this.tamanhoPagina;
-          this.eventos.set(filtrados.slice(inicio, inicio + this.tamanhoPagina));
-          this.total.set(filtrados.length);
-          this.erro.set(null);
+          this.eventos.set([]);
+          this.total.set(0);
+          this.erro.set('Não foi possível carregar o histórico. Tente novamente.');
           this.carregando.set(false);
         },
       });
-  }
-
-  // MOCK: simula o filtro que o back-end real vai fazer. Remover junto
-  // com EVENTOS_FICTICIOS quando o endpoint de auditoria existir de verdade.
-  private filtrarEventosFicticios(filtro: FiltroAuditoria): AuditoriaEvento[] {
-    const termoBusca = filtro.busca?.trim().toLowerCase();
-    const inicio = filtro.dataInicio ? new Date(`${filtro.dataInicio}T00:00:00`) : null;
-    const fim = filtro.dataFim ? new Date(`${filtro.dataFim}T23:59:59`) : null;
-
-    return EVENTOS_FICTICIOS.filter((evento) => {
-      if (filtro.usuarioId && evento.usuarioId !== filtro.usuarioId) return false;
-      if (filtro.entidade && evento.entidade !== filtro.entidade) return false;
-      if (filtro.acao && evento.acao !== filtro.acao) return false;
-
-      const dataEvento = new Date(evento.criadoEm);
-      if (inicio && dataEvento < inicio) return false;
-      if (fim && dataEvento > fim) return false;
-
-      if (termoBusca) {
-        const alvo = `${evento.descricao} ${evento.entidadeDescricao ?? ''}`.toLowerCase();
-        if (!alvo.includes(termoBusca)) return false;
-      }
-
-      return true;
-    }).sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime());
   }
 
   private carregarOpcoesDeFiltro(): void {
@@ -5566,8 +5840,7 @@ export class HistoricoComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (usuarios) => this.usuarios.set(usuarios),
-        // MOCK: remover quando o endpoint /auditoria/usuarios existir de verdade.
-        error: () => this.usuarios.set(USUARIOS_FICTICIOS),
+        error: () => this.usuarios.set([]),
       });
 
     this.auditoriaService
@@ -5575,8 +5848,7 @@ export class HistoricoComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (entidades) => this.entidades.set(entidades),
-        // MOCK: remover quando o endpoint /auditoria/entidades existir de verdade.
-        error: () => this.entidades.set(ENTIDADES_FICTICIAS),
+        error: () => this.entidades.set([]),
       });
   }
 
@@ -5630,9 +5902,7 @@ export class HistoricoComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/lista-compras/lista-compras.component.css
-==================================================
+===== src/app/lista-compras/lista-compras.component.css =====
 :host {
   display: block;
 }
@@ -5659,9 +5929,7 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/lista-compras/lista-compras.component.html
-==================================================
+===== src/app/lista-compras/lista-compras.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Lista de compras</h1>
@@ -5733,7 +6001,7 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.html
     </div>
 
     <div class="form-rodape">
-      <button type="button" class="secundario" (click)="toggleForm()">Cancelar</button>
+      <button type="button" class="secundario" (click)="tentarFecharFormNovo()">Cancelar</button>
       <button type="submit">Adicionar</button>
     </div>
   </form>
@@ -5805,7 +6073,7 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.html
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
             </svg>
           </button>
-          <button type="button" class="icone perigo" title="Excluir" aria-label="Excluir" (click)="excluir(item.id)">
+          <button type="button" class="icone perigo" title="Excluir" aria-label="Excluir" (click)="abrirConfirmacaoExclusao(item.id)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 6h18"></path>
               <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -5838,7 +6106,7 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.html
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="editandoId" (click)="fecharModal()">
+<div class="modal-overlay" *ngIf="editandoId" (click)="tentarFecharModal()">
   <div class="modal" (click)="$event.stopPropagation()">
     <h2>Editar item</h2>
     <form class="form-gasto form-modal" (ngSubmit)="salvarEdicao()">
@@ -5878,7 +6146,7 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.html
       </div>
 
       <div class="modal-acoes">
-        <button type="button" class="secundario" (click)="fecharModal()">Cancelar</button>
+        <button type="button" class="secundario" (click)="tentarFecharModal()">Cancelar</button>
         <button type="submit">Salvar edição</button>
       </div>
     </form>
@@ -5893,10 +6161,96 @@ ARQUIVO: src/app/lista-compras/lista-compras.component.html
   (fechar)="fecharDetalhes()">
 </app-detalhe-modal>
 
+<!-- Modais reutilizáveis do fluxo de "Novo item" -->
 
-==================================================
-ARQUIVO: src/app/lista-compras/lista-compras.component.ts
-==================================================
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSairNovo"
+  titulo="Sair sem salvar?"
+  mensagem="Você preencheu informações deste novo item que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSairNovo()"
+  (confirmar)="confirmarSairSemSalvarNovo()">
+</app-modal-confirmacao>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvarNovo"
+  titulo="Adicionar item?"
+  mensagem="Confirme para adicionar este item à lista de compras."
+  (cancelar)="cancelarSalvarNovo()"
+  (confirmar)="confirmarSalvarNovo()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoNovo"
+  titulo="Item adicionado!"
+  mensagem="O novo item foi adicionado com sucesso à lista de compras."
+  (fechar)="mostrarSucessoNovo = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroNovo"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErroNovo"
+  (fechar)="mostrarErroNovo = false">
+</app-modal-erro>
+
+<!-- Modais reutilizáveis do fluxo de edição de item -->
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSair"
+  titulo="Sair sem salvar?"
+  mensagem="Você alterou informações deste item que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSair()"
+  (confirmar)="confirmarSairSemSalvar()">
+</app-modal-confirmacao>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvar"
+  titulo="Salvar alterações?"
+  mensagem="Confirme para salvar as alterações feitas neste item."
+  (cancelar)="cancelarSalvarEdicao()"
+  (confirmar)="confirmarSalvarEdicao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoEdicao"
+  titulo="Item atualizado!"
+  mensagem="As alterações foram salvas com sucesso."
+  (fechar)="mostrarSucessoEdicao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroEdicao"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErroEdicao"
+  (fechar)="mostrarErroEdicao = false">
+</app-modal-erro>
+
+<!-- Modais reutilizáveis do fluxo de exclusão de item -->
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoExcluir"
+  titulo="Excluir item?"
+  mensagem="Essa ação não poderá ser desfeita."
+  (cancelar)="cancelarExclusao()"
+  (confirmar)="confirmarExclusao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoExclusao"
+  titulo="Item excluído!"
+  mensagem="O item foi removido com sucesso da lista de compras."
+  (fechar)="mostrarSucessoExclusao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroExclusao"
+  titulo="Erro ao excluir"
+  [mensagem]="mensagemErroExclusao"
+  (fechar)="mostrarErroExclusao = false">
+</app-modal-erro>
+
+
+===== src/app/lista-compras/lista-compras.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -5904,6 +6258,9 @@ import { ListaComprasService } from '../core/lista-compras.service';
 import { Categoria, ItemCompra, PrioridadeCompra } from '../core/models';
 import { CATEGORIAS, CATEGORIA_CLASSE, CATEGORIA_LABEL, DropdownOpcao, DropdownSelectComponent } from '../gastos/gastos.component';
 import { CampoDetalhe, DetalheModalComponent, GrupoDetalhe } from '../shared/detalhe-modal/detalhe-modal.component';
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
 
 const PRIORIDADES: PrioridadeCompra[] = ['ALTA', 'MEDIA', 'BAIXA'];
 
@@ -5932,7 +6289,15 @@ const FILTRO_STATUS_ORDEM: FiltroStatus[] = ['todos', 'pendentes', 'comprados'];
 @Component({
   selector: 'app-lista-compras',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownSelectComponent, DetalheModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DropdownSelectComponent,
+    DetalheModalComponent,
+    ModalSucessoComponent,
+    ModalErroComponent,
+    ModalConfirmacaoComponent
+  ],
   templateUrl: './lista-compras.component.html',
   styleUrl: './lista-compras.component.css'
 })
@@ -5954,11 +6319,29 @@ export class ListaComprasComponent implements OnInit {
 
   mostrarForm = false;
   form: ItemCompra = this.formVazio();
+  private snapshotNovo = '';
+
+  mostrarConfirmacaoSairNovo = false;
+  mostrarConfirmacaoSalvarNovo = false;
+  mostrarSucessoNovo = false;
+  mostrarErroNovo = false;
+  mensagemErroNovo = '';
 
   editandoId: number | null = null;
   editForm: ItemCompra = this.formVazio();
+  private snapshotEdicao = '';
 
-  // --- Detalhes (modal reutilizável) ---
+  mostrarConfirmacaoSair = false;
+  mostrarConfirmacaoSalvar = false;
+  mostrarSucessoEdicao = false;
+  mostrarErroEdicao = false;
+  mensagemErroEdicao = '';
+
+  mostrarConfirmacaoExcluir = false;
+  mostrarSucessoExclusao = false;
+  mostrarErroExclusao = false;
+  mensagemErroExclusao = '';
+  private idParaExcluir: number | null = null;
 
   detalhesId: number | null = null;
 
@@ -6079,36 +6462,127 @@ export class ListaComprasComponent implements OnInit {
   }
 
   toggleForm(): void {
-    this.mostrarForm = !this.mostrarForm;
-    if (!this.mostrarForm) {
-      this.form = this.formVazio();
+    if (this.mostrarForm) {
+      this.tentarFecharFormNovo();
+    } else {
+      this.abrirFormNovo();
     }
   }
 
+  private abrirFormNovo(): void {
+    this.mostrarForm = true;
+    this.form = this.formVazio();
+    this.snapshotNovo = JSON.stringify(this.form);
+  }
+
+  private houveAlteracoesNoNovo(): boolean {
+    return JSON.stringify(this.form) !== this.snapshotNovo;
+  }
+
+  tentarFecharFormNovo(): void {
+    if (this.houveAlteracoesNoNovo()) {
+      this.mostrarConfirmacaoSairNovo = true;
+    } else {
+      this.fecharFormNovo();
+    }
+  }
+
+  confirmarSairSemSalvarNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+    this.fecharFormNovo();
+  }
+
+  cancelarSairNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+  }
+
+  private fecharFormNovo(): void {
+    this.mostrarForm = false;
+    this.form = this.formVazio();
+    this.snapshotNovo = '';
+  }
+
   salvar(): void {
-    this.service.criar(this.form).subscribe(() => {
-      this.mostrarForm = false;
-      this.form = this.formVazio();
-      this.carregar();
+    this.mostrarConfirmacaoSalvarNovo = true;
+  }
+
+  confirmarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
+
+    this.service.criar(this.form).subscribe({
+      next: () => {
+        this.fecharFormNovo();
+        this.carregar();
+        this.mostrarSucessoNovo = true;
+      },
+      error: () => {
+        this.mensagemErroNovo = 'Não foi possível salvar este item. Tente novamente.';
+        this.mostrarErroNovo = true;
+      }
     });
+  }
+
+  cancelarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
   }
 
   editar(item: ItemCompra): void {
     this.editandoId = item.id ?? null;
     this.editForm = { ...item };
+    this.snapshotEdicao = JSON.stringify(this.editForm);
+  }
+
+  private houveAlteracoesNaEdicao(): boolean {
+    return JSON.stringify(this.editForm) !== this.snapshotEdicao;
+  }
+
+  tentarFecharModal(): void {
+    if (this.houveAlteracoesNaEdicao()) {
+      this.mostrarConfirmacaoSair = true;
+    } else {
+      this.fecharModal();
+    }
+  }
+
+  confirmarSairSemSalvar(): void {
+    this.mostrarConfirmacaoSair = false;
+    this.fecharModal();
+  }
+
+  cancelarSair(): void {
+    this.mostrarConfirmacaoSair = false;
   }
 
   salvarEdicao(): void {
     if (!this.editandoId) { return; }
-    this.service.atualizar(this.editandoId, this.editForm).subscribe(() => {
-      this.fecharModal();
-      this.carregar();
+    this.mostrarConfirmacaoSalvar = true;
+  }
+
+  confirmarSalvarEdicao(): void {
+    if (!this.editandoId) { return; }
+    this.mostrarConfirmacaoSalvar = false;
+
+    this.service.atualizar(this.editandoId, this.editForm).subscribe({
+      next: () => {
+        this.fecharModal();
+        this.carregar();
+        this.mostrarSucessoEdicao = true;
+      },
+      error: () => {
+        this.mensagemErroEdicao = 'Não foi possível salvar as alterações deste item. Tente novamente.';
+        this.mostrarErroEdicao = true;
+      }
     });
+  }
+
+  cancelarSalvarEdicao(): void {
+    this.mostrarConfirmacaoSalvar = false;
   }
 
   fecharModal(): void {
     this.editandoId = null;
     this.editForm = this.formVazio();
+    this.snapshotEdicao = '';
   }
 
   alternarComprado(item: ItemCompra): void {
@@ -6117,9 +6591,34 @@ export class ListaComprasComponent implements OnInit {
     this.service.atualizar(item.id, atualizado).subscribe(() => this.carregar());
   }
 
-  excluir(id: number | undefined): void {
+  abrirConfirmacaoExclusao(id: number | undefined): void {
     if (!id) { return; }
-    this.service.excluir(id).subscribe(() => this.carregar());
+    this.idParaExcluir = id;
+    this.mostrarConfirmacaoExcluir = true;
+  }
+
+  confirmarExclusao(): void {
+    if (!this.idParaExcluir) { return; }
+    const id = this.idParaExcluir;
+    this.mostrarConfirmacaoExcluir = false;
+
+    this.service.excluir(id).subscribe({
+      next: () => {
+        this.idParaExcluir = null;
+        this.carregar();
+        this.mostrarSucessoExclusao = true;
+      },
+      error: () => {
+        this.idParaExcluir = null;
+        this.mensagemErroExclusao = 'Não foi possível excluir este item. Tente novamente.';
+        this.mostrarErroExclusao = true;
+      }
+    });
+  }
+
+  cancelarExclusao(): void {
+    this.mostrarConfirmacaoExcluir = false;
+    this.idParaExcluir = null;
   }
 
   private formVazio(): ItemCompra {
@@ -6135,9 +6634,7 @@ export class ListaComprasComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/login/login.component.css
-==================================================
+===== src/app/login/login.component.css =====
 :host {
   display: block;
 }
@@ -6403,9 +6900,7 @@ ARQUIVO: src/app/login/login.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/login/login.component.html
-==================================================
+===== src/app/login/login.component.html =====
 <div class="login-page">
   <div class="login-visual-wrapper">
     <div class="login-visual" aria-hidden="true"></div>
@@ -6478,9 +6973,7 @@ ARQUIVO: src/app/login/login.component.html
 </div>
 
 
-==================================================
-ARQUIVO: src/app/login/login.component.ts
-==================================================
+===== src/app/login/login.component.ts =====
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6539,9 +7032,7 @@ export class LoginComponent {
 }
 
 
-==================================================
-ARQUIVO: src/app/orcamentos/orcamentos.component.css
-==================================================
+===== src/app/orcamentos/orcamentos.component.css =====
 :host {
   display: block;
 }
@@ -6585,8 +7076,6 @@ textarea:focus {
 .tag.cat-gesso-drywall { background: #ede9fe; color: #6d28d9; }
 .tag.cat-mao-de-obra { background: #d1fae5; color: #047857; }
 
-/* ── Cabeçalho de categoria recolhível (Orçamentos) ── */
-
 .painel-categoria-cabecalho {
     display: flex;
     align-items: center;
@@ -6623,7 +7112,6 @@ textarea:focus {
     transform: rotate(-90deg);
 }
 
-/* Card mais baixo quando a categoria está fechada */
 .painel.colapsado {
     padding: 14px 20px;
 }
@@ -6634,8 +7122,6 @@ textarea:focus {
     border-bottom: none;
 }
 
-/* ── Cards de categoria: visual mais rico (ícone, faixa de cor, resumo) ── */
-
 .painel-orcamento-categoria {
     position: relative;
     overflow: hidden;
@@ -6643,7 +7129,6 @@ textarea:focus {
     transition: box-shadow 0.15s ease;
 }
 
-/* Mesmo padding em todos os lados aberto ou fechado — nada se move quando expande/recolhe */
 .painel-orcamento-categoria.colapsado {
     padding: 20px 20px 20px 24px;
 }
@@ -6741,8 +7226,6 @@ textarea:focus {
     font-weight: 700;
 }
 
-/* ── Correção: coluna Fornecedor menor + Valor sempre inteiro ── */
-
 .tabela-gastos {
     table-layout: fixed;
     width: 100%;
@@ -6801,9 +7284,7 @@ textarea:focus {
 }
 
 
-==================================================
-ARQUIVO: src/app/orcamentos/orcamentos.component.html
-==================================================
+===== src/app/orcamentos/orcamentos.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Orçamentos</h1>
@@ -6913,7 +7394,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
     </div>
 
     <div class="form-rodape">
-      <button type="button" class="secundario" (click)="toggleForm()">Cancelar</button>
+      <button type="button" class="secundario" (click)="tentarFecharFormNovo()">Cancelar</button>
       <button type="submit">Salvar cotação</button>
     </div>
   </form>
@@ -6971,6 +7452,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
         </span>
       </div>
 
+      <div class="tabela-responsiva">
       <table class="tabela-gastos">
         <colgroup>
           <col style="width:18%;">
@@ -7032,7 +7514,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
                   </svg>
                 </button>
                 <button type="button" class="icone perigo" title="Excluir" aria-label="Excluir"
-                  (click)="excluir(cotacao.id)">
+                  (click)="abrirConfirmacaoExclusao(cotacao.id)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round">
                     <path d="M3 6h18"></path>
@@ -7047,6 +7529,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   </ng-container>
 </div>
@@ -7055,7 +7538,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
   Nenhuma cotação registrada ainda. Clique em "Nova cotação" para começar a comparar preços.
 </div>
 
-<div class="modal-overlay" *ngIf="editandoId" (click)="fecharModal()">
+<div class="modal-overlay" *ngIf="editandoId" (click)="tentarFecharModal()">
   <div class="modal" (click)="$event.stopPropagation()">
     <h2>Editar cotação</h2>
     <form class="form-gasto form-modal" (ngSubmit)="salvarEdicao()">
@@ -7116,7 +7599,7 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
       </div>
 
       <div class="modal-acoes">
-        <button type="button" class="secundario" (click)="fecharModal()">Cancelar</button>
+        <button type="button" class="secundario" (click)="tentarFecharModal()">Cancelar</button>
         <button type="submit">Salvar edição</button>
       </div>
     </form>
@@ -7131,10 +7614,90 @@ ARQUIVO: src/app/orcamentos/orcamentos.component.html
   (fechar)="fecharDetalhes()">
 </app-detalhe-modal>
 
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSairNovo"
+  titulo="Sair sem salvar?"
+  mensagem="Você preencheu informações desta nova cotação que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSairNovo()"
+  (confirmar)="confirmarSairSemSalvarNovo()">
+</app-modal-confirmacao>
 
-==================================================
-ARQUIVO: src/app/orcamentos/orcamentos.component.ts
-==================================================
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvarNovo"
+  titulo="Salvar cotação?"
+  mensagem="Confirme para salvar esta nova cotação."
+  (cancelar)="cancelarSalvarNovo()"
+  (confirmar)="confirmarSalvarNovo()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoNovo"
+  titulo="Cotação salva!"
+  mensagem="A nova cotação foi salva com sucesso."
+  (fechar)="mostrarSucessoNovo = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroNovo"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErroNovo"
+  (fechar)="mostrarErroNovo = false">
+</app-modal-erro>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSair"
+  titulo="Sair sem salvar?"
+  mensagem="Você alterou informações desta cotação que ainda não foram salvas. Se sair agora, elas serão perdidas."
+  (cancelar)="cancelarSair()"
+  (confirmar)="confirmarSairSemSalvar()">
+</app-modal-confirmacao>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoSalvar"
+  titulo="Salvar alterações?"
+  mensagem="Confirme para salvar as alterações feitas nesta cotação."
+  (cancelar)="cancelarSalvarEdicao()"
+  (confirmar)="confirmarSalvarEdicao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoEdicao"
+  titulo="Cotação atualizada!"
+  mensagem="As alterações foram salvas com sucesso."
+  (fechar)="mostrarSucessoEdicao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroEdicao"
+  titulo="Erro ao salvar"
+  [mensagem]="mensagemErroEdicao"
+  (fechar)="mostrarErroEdicao = false">
+</app-modal-erro>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacaoExcluir"
+  titulo="Excluir cotação?"
+  mensagem="Essa ação não poderá ser desfeita."
+  (cancelar)="cancelarExclusao()"
+  (confirmar)="confirmarExclusao()">
+</app-modal-confirmacao>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucessoExclusao"
+  titulo="Cotação excluída!"
+  mensagem="A cotação foi removida com sucesso."
+  (fechar)="mostrarSucessoExclusao = false">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErroExclusao"
+  titulo="Erro ao excluir"
+  [mensagem]="mensagemErroExclusao"
+  (fechar)="mostrarErroExclusao = false">
+</app-modal-erro>
+
+
+===== src/app/orcamentos/orcamentos.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7143,6 +7706,9 @@ import { Cotacao, CategoriaOrcamento } from '../core/models';
 import { DropdownOpcao, DropdownSelectComponent } from '../gastos/gastos.component';
 import { PdfRelatorioService, formatarMoedaPdf, formatarDataPdf } from '../core/pdf/pdf-relatorio.service';
 import { DetalheModalComponent, GrupoDetalhe } from '../shared/detalhe-modal/detalhe-modal.component';
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
 import {
   CATEGORIAS_ORCAMENTO,
   CATEGORIA_ORCAMENTO_LABEL,
@@ -7171,7 +7737,15 @@ interface GrupoCategoria {
 @Component({
   selector: 'app-orcamentos',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownSelectComponent, DetalheModalComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    DropdownSelectComponent,
+    DetalheModalComponent,
+    ModalSucessoComponent,
+    ModalErroComponent,
+    ModalConfirmacaoComponent
+  ],
   templateUrl: './orcamentos.component.html',
   styleUrl: './orcamentos.component.css'
 })
@@ -7191,11 +7765,30 @@ export class OrcamentosComponent implements OnInit {
 
   mostrarForm = false;
   form: Cotacao = this.formVazio();
+  private snapshotNovo = '';
+
+  mostrarConfirmacaoSairNovo = false;
+  mostrarConfirmacaoSalvarNovo = false;
+  mostrarSucessoNovo = false;
+  mostrarErroNovo = false;
+  mensagemErroNovo = '';
 
   editandoId: number | null = null;
   editForm: Cotacao = this.formVazio();
+  private snapshotEdicao = '';
 
-  // --- Detalhes ---
+  mostrarConfirmacaoSair = false;
+  mostrarConfirmacaoSalvar = false;
+  mostrarSucessoEdicao = false;
+  mostrarErroEdicao = false;
+  mensagemErroEdicao = '';
+
+  mostrarConfirmacaoExcluir = false;
+  mostrarSucessoExclusao = false;
+  mostrarErroExclusao = false;
+  mensagemErroExclusao = '';
+  private idParaExcluir: number | null = null;
+
   detalhesId: number | null = null;
 
   ngOnInit(): void {
@@ -7319,10 +7912,44 @@ export class OrcamentosComponent implements OnInit {
   }
 
   toggleForm(): void {
-    this.mostrarForm = !this.mostrarForm;
-    if (!this.mostrarForm) {
-      this.form = this.formVazio();
+    if (this.mostrarForm) {
+      this.tentarFecharFormNovo();
+    } else {
+      this.abrirFormNovo();
     }
+  }
+
+  private abrirFormNovo(): void {
+    this.mostrarForm = true;
+    this.form = this.formVazio();
+    this.snapshotNovo = JSON.stringify(this.form);
+  }
+
+  private houveAlteracoesNoNovo(): boolean {
+    return JSON.stringify(this.form) !== this.snapshotNovo;
+  }
+
+  tentarFecharFormNovo(): void {
+    if (this.houveAlteracoesNoNovo()) {
+      this.mostrarConfirmacaoSairNovo = true;
+    } else {
+      this.fecharFormNovo();
+    }
+  }
+
+  confirmarSairSemSalvarNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+    this.fecharFormNovo();
+  }
+
+  cancelarSairNovo(): void {
+    this.mostrarConfirmacaoSairNovo = false;
+  }
+
+  private fecharFormNovo(): void {
+    this.mostrarForm = false;
+    this.form = this.formVazio();
+    this.snapshotNovo = '';
   }
 
   exportarPdf(): void {
@@ -7389,31 +8016,89 @@ export class OrcamentosComponent implements OnInit {
   }
 
   salvar(): void {
+    this.mostrarConfirmacaoSalvarNovo = true;
+  }
+
+  confirmarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
     const cotacao = this.prepararParaSalvar(this.form);
-    this.service.criar(cotacao).subscribe(() => {
-      this.mostrarForm = false;
-      this.form = this.formVazio();
-      this.carregar();
+
+    this.service.criar(cotacao).subscribe({
+      next: () => {
+        this.fecharFormNovo();
+        this.carregar();
+        this.mostrarSucessoNovo = true;
+      },
+      error: () => {
+        this.mensagemErroNovo = 'Não foi possível salvar esta cotação. Tente novamente.';
+        this.mostrarErroNovo = true;
+      }
     });
+  }
+
+  cancelarSalvarNovo(): void {
+    this.mostrarConfirmacaoSalvarNovo = false;
   }
 
   editar(cotacao: Cotacao): void {
     this.editandoId = cotacao.id ?? null;
     this.editForm = { ...cotacao };
+    this.snapshotEdicao = JSON.stringify(this.editForm);
+  }
+
+  private houveAlteracoesNaEdicao(): boolean {
+    return JSON.stringify(this.editForm) !== this.snapshotEdicao;
+  }
+
+  tentarFecharModal(): void {
+    if (this.houveAlteracoesNaEdicao()) {
+      this.mostrarConfirmacaoSair = true;
+    } else {
+      this.fecharModal();
+    }
+  }
+
+  confirmarSairSemSalvar(): void {
+    this.mostrarConfirmacaoSair = false;
+    this.fecharModal();
+  }
+
+  // Usuário decidiu continuar editando (voltou do modal de confirmação).
+  cancelarSair(): void {
+    this.mostrarConfirmacaoSair = false;
   }
 
   salvarEdicao(): void {
     if (!this.editandoId) { return; }
+    this.mostrarConfirmacaoSalvar = true;
+  }
+
+  confirmarSalvarEdicao(): void {
+    if (!this.editandoId) { return; }
+    this.mostrarConfirmacaoSalvar = false;
     const cotacao = this.prepararParaSalvar(this.editForm);
-    this.service.atualizar(this.editandoId, cotacao).subscribe(() => {
-      this.fecharModal();
-      this.carregar();
+
+    this.service.atualizar(this.editandoId, cotacao).subscribe({
+      next: () => {
+        this.fecharModal();
+        this.carregar();
+        this.mostrarSucessoEdicao = true;
+      },
+      error: () => {
+        this.mensagemErroEdicao = 'Não foi possível salvar as alterações desta cotação. Tente novamente.';
+        this.mostrarErroEdicao = true;
+      }
     });
+  }
+
+  cancelarSalvarEdicao(): void {
+    this.mostrarConfirmacaoSalvar = false;
   }
 
   fecharModal(): void {
     this.editandoId = null;
     this.editForm = this.formVazio();
+    this.snapshotEdicao = '';
   }
 
   marcarEscolhido(id: number | undefined): void {
@@ -7421,12 +8106,35 @@ export class OrcamentosComponent implements OnInit {
     this.service.marcarEscolhido(id).subscribe(() => this.carregar());
   }
 
-  excluir(id: number | undefined): void {
+  abrirConfirmacaoExclusao(id: number | undefined): void {
     if (!id) { return; }
-    this.service.excluir(id).subscribe(() => this.carregar());
+    this.idParaExcluir = id;
+    this.mostrarConfirmacaoExcluir = true;
   }
 
-  // --- Detalhes (modal reutilizável) ---
+  confirmarExclusao(): void {
+    if (!this.idParaExcluir) { return; }
+    const id = this.idParaExcluir;
+    this.mostrarConfirmacaoExcluir = false;
+
+    this.service.excluir(id).subscribe({
+      next: () => {
+        this.idParaExcluir = null;
+        this.carregar();
+        this.mostrarSucessoExclusao = true;
+      },
+      error: () => {
+        this.idParaExcluir = null;
+        this.mensagemErroExclusao = 'Não foi possível excluir esta cotação. Tente novamente.';
+        this.mostrarErroExclusao = true;
+      }
+    });
+  }
+
+  cancelarExclusao(): void {
+    this.mostrarConfirmacaoExcluir = false;
+    this.idParaExcluir = null;
+  }
 
   abrirDetalhes(cotacao: Cotacao): void {
     this.detalhesId = cotacao.id ?? null;
@@ -7501,9 +8209,7 @@ export class OrcamentosComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/pendencias/pendencias.component.css
-==================================================
+===== src/app/pendencias/pendencias.component.css =====
 ﻿:host {
   display: block;
 }
@@ -7729,9 +8435,7 @@ ARQUIVO: src/app/pendencias/pendencias.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/pendencias/pendencias.component.html
-==================================================
+===== src/app/pendencias/pendencias.component.html =====
 ﻿<div class="cabecalho">
   <div>
     <h1>Pendências</h1>
@@ -7776,6 +8480,7 @@ ARQUIVO: src/app/pendencias/pendencias.component.html
 
 <div class="painel" *ngIf="!carregando && secoesComPendencia.length > 0">
   <h2>Pendências para resolver</h2>
+  <div class="tabela-responsiva">
   <table class="tabela-gastos tabela-pendencias">
     <colgroup>
       <col style="width:30%;"><col style="width:42%;"><col style="width:12%;"><col style="width:16%;">
@@ -7805,6 +8510,7 @@ ARQUIVO: src/app/pendencias/pendencias.component.html
     </tr>
     </tbody>
   </table>
+  </div>
 </div>
 
 <div class="painel-duplo" *ngIf="!carregando">
@@ -7882,9 +8588,7 @@ ARQUIVO: src/app/pendencias/pendencias.component.html
 </div>
 
 
-==================================================
-ARQUIVO: src/app/pendencias/pendencias.component.ts
-==================================================
+===== src/app/pendencias/pendencias.component.ts =====
 ﻿import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -8211,69 +8915,279 @@ export class PendenciasComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.css
-==================================================
+===== src/app/preview-modais/preview-modais.component.css =====
+.pv-pagina {
+  min-height: 100vh;
+  padding: 48px 32px;
+  background: #f0efe9;
+  font-family: 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.pv-cabecalho {
+  max-width: 640px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.pv-cabecalho h1 {
+  margin: 0 0 8px;
+  font-family: 'CabourgOT', 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.pv-cabecalho p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #9ca3af;
+}
+
+.pv-grid {
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.pv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #edecea;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.pv-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pv-card-tag {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.pv-card-desc {
+  font-size: 0.78rem;
+  color: #9ca3af;
+}
+
+.pv-card-sucesso { border-top: 3px solid #16a34a; }
+.pv-card-erro { border-top: 3px solid #dc2626; }
+.pv-card-sair { border-top: 3px solid #e8a33d; }
+.pv-card-confirmacao { border-top: 3px solid #e8a33d; }
+
+@media (max-width: 520px) {
+  .pv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+===== src/app/preview-modais/preview-modais.component.html =====
+<div class="pv-pagina">
+  <header class="pv-cabecalho">
+    <h1>Preview de modais</h1>
+    <p>Clica em cada botão pra abrir o modal e conferir a estilização.</p>
+  </header>
+
+  <div class="pv-grid">
+    <button type="button" class="pv-card pv-card-sucesso" (click)="abrir('sucesso')">
+      <span class="pv-card-tag">Sucesso</span>
+      <span class="pv-card-desc">Ícone verde, botão único "Voltar"</span>
+    </button>
+
+    <button type="button" class="pv-card pv-card-erro" (click)="abrir('erro')">
+      <span class="pv-card-tag">Erro</span>
+      <span class="pv-card-desc">Ícone vermelho, botão único "Fechar"</span>
+    </button>
+
+    <button type="button" class="pv-card pv-card-sair" (click)="abrir('sair')">
+      <span class="pv-card-tag">Sair</span>
+      <span class="pv-card-desc">Ícone amarelo, "Voltar" / "Continuar"</span>
+    </button>
+
+    <button type="button" class="pv-card pv-card-confirmacao" (click)="abrir('confirmacao')">
+      <span class="pv-card-tag">Confirmação</span>
+      <span class="pv-card-desc">Genérico, "Cancelar" / "Confirmar"</span>
+    </button>
+  </div>
+</div>
+
+<app-modal-sucesso
+  [visivel]="mostrarSucesso"
+  mensagem="Informações do administrador alteradas com sucesso!"
+  (fechar)="fecharTudo()">
+</app-modal-sucesso>
+
+<app-modal-erro
+  [visivel]="mostrarErro"
+  mensagem="Não foi possível salvar as alterações. Tente novamente."
+  (fechar)="fecharTudo()">
+</app-modal-erro>
+
+<app-modal-sair
+  [visivel]="mostrarSair"
+  (continuar)="fecharTudo()"
+  (voltar)="fecharTudo()">
+</app-modal-sair>
+
+<app-modal-confirmacao
+  [visivel]="mostrarConfirmacao"
+  titulo="Excluir gasto?"
+  mensagem="Essa ação não poderá ser desfeita."
+  textoConfirmar="Excluir"
+  (confirmar)="fecharTudo()"
+  (cancelar)="fecharTudo()">
+</app-modal-confirmacao>
+
+
+===== src/app/preview-modais/preview-modais.component.ts =====
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { ModalSucessoComponent } from '../shared/modais/modal-sucesso/modal-sucesso.component';
+import { ModalErroComponent } from '../shared/modais/modal-erro/modal-erro.component';
+import { ModalSairComponent } from '../shared/modais/modal-sair/modal-sair.component';
+import { ModalConfirmacaoComponent } from '../shared/modais/modal-confirmacao/modal-confirmacao.component';
+
+@Component({
+  selector: 'app-preview-modais',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ModalSucessoComponent,
+    ModalErroComponent,
+    ModalSairComponent,
+    ModalConfirmacaoComponent
+  ],
+  templateUrl: './preview-modais.component.html',
+  styleUrls: ['./preview-modais.component.css']
+})
+export class PreviewModaisComponent {
+  mostrarSucesso = false;
+  mostrarErro = false;
+  mostrarSair = false;
+  mostrarConfirmacao = false;
+
+  abrir(modal: 'sucesso' | 'erro' | 'sair' | 'confirmacao'): void {
+    this.mostrarSucesso = modal === 'sucesso';
+    this.mostrarErro = modal === 'erro';
+    this.mostrarSair = modal === 'sair';
+    this.mostrarConfirmacao = modal === 'confirmacao';
+  }
+
+  fecharTudo(): void {
+    this.mostrarSucesso = false;
+    this.mostrarErro = false;
+    this.mostrarSair = false;
+    this.mostrarConfirmacao = false;
+  }
+}
+
+
+===== src/app/shared/detalhe-modal/detalhe-modal.component.css =====
 :host {
   display: block;
 }
 
 .detalhe-modal {
   max-width: 560px;
+  border-radius: 16px;
+  overflow: hidden;
 }
+
+/* ── Cabeçalho ── */
 
 .detalhe-cabecalho {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #f3f4f6;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.detalhe-cabecalho h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .detalhe-subtitulo {
-  margin: 4px 0 0;
-  font-size: 0.78rem;
+  margin: 3px 0 0;
+  font-size: 0.8rem;
   color: var(--muted);
   font-weight: 500;
 }
 
+.detalhe-cabecalho .icone {
+  border-radius: 8px;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.detalhe-cabecalho .icone:hover {
+  background: #f3f4f6;
+  color: var(--ink);
+}
+
+/* ── Corpo ── */
+
 .detalhe-corpo {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 24px;
 }
 
 .detalhe-grupo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 2px;
 }
 
 .detalhe-grupo-titulo {
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--accent-hover);
-  padding-bottom: 10px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+  padding-bottom: 9px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
 }
 
 .detalhe-linha {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 2px 0;
-  font-size: 0.84rem;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  transition: background 0.12s ease;
+}
+
+.detalhe-linha:hover {
+  background: #fafaf9;
 }
 
 .detalhe-label {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 500;
   flex-shrink: 0;
   min-width: 130px;
 }
@@ -8283,21 +9197,77 @@ ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.css
   font-weight: 600;
   text-align: right;
   word-break: break-word;
+  letter-spacing: -0.005em;
 }
 
 .detalhe-valor.destaque {
-  font-weight: 800;
-  font-size: 0.92rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--accent-hover);
 }
 
 .detalhe-valor.tag {
   font-weight: 700;
+  font-size: 0.72rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+/* Linhas de parcelas ficam mais compactas e levemente diferenciadas,
+   já que costumam se repetir várias vezes seguidas */
+.detalhe-linha.parcela {
+  font-size: 0.8rem;
+}
+
+.detalhe-linha.parcela .detalhe-label {
+  font-weight: 600;
+  color: var(--ink);
+  min-width: auto;
+}
+
+.detalhe-linha.parcela .detalhe-valor {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ── Arquivo / comprovante ── */
+
+.detalhe-arquivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: #f9fafb;
+  border: 1px solid #eef0f2;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.detalhe-arquivo svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.detalhe-arquivo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+/* ── Rodapé ── */
+
+.modal-acoes {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #f1f5f9;
 }
 
 
-==================================================
-ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.html
-==================================================
+===== src/app/shared/detalhe-modal/detalhe-modal.component.html =====
 <div class="modal-overlay" *ngIf="aberto" (click)="fecharModal()">
   <div class="modal detalhe-modal" (click)="$event.stopPropagation()">
     <div class="detalhe-cabecalho">
@@ -8314,18 +9284,32 @@ ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.html
     </div>
 
     <div class="detalhe-corpo">
-      <div class="detalhe-grupo" *ngFor="let grupo of grupos">
+      <div class="detalhe-grupo" [class.compacto]="grupo.compacto" *ngFor="let grupo of grupos">
         <div class="detalhe-grupo-titulo" *ngIf="grupo.titulo">{{ grupo.titulo }}</div>
-        <div class="detalhe-linha" *ngFor="let campo of grupo.campos">
+        <div class="detalhe-linha" [class.parcela]="grupo.compacto" *ngFor="let campo of grupo.campos">
           <span class="detalhe-label">{{ campo.label }}</span>
+
           <span
-            class="detalhe-valor"
-            [class.tag]="campo.tag"
-            [ngClass]="campo.tag ? campo.classeTag : ''"
-            [class.destaque]="campo.destaque"
-            [style.color]="!campo.tag && campo.corValor ? campo.corValor : null">
-            {{ campo.valor }}
+            *ngIf="campo.arquivo; else valorPadrao"
+            class="detalhe-arquivo"
+            [title]="campo.valor">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>{{ campo.valor }}</span>
           </span>
+
+          <ng-template #valorPadrao>
+            <span
+              class="detalhe-valor"
+              [class.tag]="campo.tag"
+              [ngClass]="campo.tag ? campo.classeTag : ''"
+              [class.destaque]="campo.destaque"
+              [style.color]="!campo.tag && campo.corValor ? campo.corValor : null">
+              {{ campo.valor }}
+            </span>
+          </ng-template>
         </div>
       </div>
 
@@ -8339,9 +9323,7 @@ ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.html
 </div>
 
 
-==================================================
-ARQUIVO: src/app/shared/detalhe-modal/detalhe-modal.component.ts
-==================================================
+===== src/app/shared/detalhe-modal/detalhe-modal.component.ts =====
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -8352,11 +9334,15 @@ export interface CampoDetalhe {
   classeTag?: string;
   destaque?: boolean;
   corValor?: string;
+  /** Exibe o valor como um "chip" de arquivo, com ícone de documento. */
+  arquivo?: boolean;
 }
 
 export interface GrupoDetalhe {
   titulo?: string;
   campos: CampoDetalhe[];
+  /** Usa um espaçamento mais compacto — ideal para listas repetitivas, como parcelas. */
+  compacto?: boolean;
 }
 
 @Component({
@@ -8380,9 +9366,678 @@ export class DetalheModalComponent {
 }
 
 
-==================================================
-ARQUIVO: src/app/timeline/timeline.component.css
-==================================================
+===== src/app/shared/modais/modal-confirmacao/modal-confirmacao.component.css =====
+:host {
+  display: contents;
+}
+
+.mconf-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  animation: mconf-fade-in 0.15s ease;
+}
+
+@keyframes mconf-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mconf-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px 28px 26px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: mconf-pop-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes mconf-pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.mconf-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(232, 163, 61, 0.14);
+  color: #c47f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mconf-titulo {
+  margin: 0 0 8px;
+  font-family: 'CabourgOT', 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.50rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mconf-mensagem {
+  margin: 0 0 24px;
+  font-family: 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.90rem;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.mconf-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.mconf-btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-family: 'Metropolis', inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.mconf-btn-cancelar {
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  color: #6b7280;
+}
+
+.mconf-btn-cancelar:hover {
+  background: #ececec75
+
+}
+
+.mconf-btn-confirmar {
+  background: #ffffff;
+  border: 1px solid #C47F1F;
+  color: #C47F1F;
+}
+
+.mconf-btn-confirmar:hover {
+  background: #c47f1f1e;
+  border-color: #C47F1F;
+}
+
+@media (max-width: 480px) {
+  .mconf-modal {
+    padding: 26px 20px 22px;
+  }
+}
+
+
+===== src/app/shared/modais/modal-confirmacao/modal-confirmacao.component.html =====
+<div class="mconf-overlay" *ngIf="visivel" (click)="onOverlayClick()">
+  <div class="mconf-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="mconf-icone">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"></path>
+        <line x1="12" y1="16.5" x2="12.01" y2="16.5"></line>
+      </svg>
+    </div>
+
+    <h2 class="mconf-titulo">{{ titulo }}</h2>
+    <p class="mconf-mensagem">{{ mensagem }}</p>
+
+    <div class="mconf-acoes">
+      <button type="button" class="mconf-btn mconf-btn-cancelar" (click)="onCancelar()">
+        {{ textoCancelar }}
+      </button>
+      <button type="button" class="mconf-btn mconf-btn-confirmar" (click)="onConfirmar()">
+        {{ textoConfirmar }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+===== src/app/shared/modais/modal-confirmacao/modal-confirmacao.component.ts =====
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-modal-confirmacao',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './modal-confirmacao.component.html',
+  styleUrls: ['./modal-confirmacao.component.css']
+})
+export class ModalConfirmacaoComponent {
+  @Input() visivel = false;
+  @Input() titulo = 'Confirmar ação?';
+  @Input() mensagem = 'Tem certeza que deseja continuar? Essa ação não poderá ser desfeita.';
+  @Input() textoCancelar = 'Cancelar';
+  @Input() textoConfirmar = 'Confirmar';
+  @Input() fecharAoClicarFora = false;
+
+  @Output() confirmar = new EventEmitter<void>();
+  @Output() cancelar = new EventEmitter<void>();
+
+  onConfirmar(): void {
+    this.confirmar.emit();
+  }
+
+  onCancelar(): void {
+    this.cancelar.emit();
+  }
+
+  onOverlayClick(): void {
+    if (this.fecharAoClicarFora) {
+      this.onCancelar();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.visivel) {
+      this.onCancelar();
+    }
+  }
+}
+
+
+===== src/app/shared/modais/modal-erro/modal-erro.component.css =====
+:host {
+  display: contents;
+}
+
+.merro-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  animation: merro-fade-in 0.15s ease;
+}
+
+@keyframes merro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.merro-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px 28px 26px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: merro-pop-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes merro-pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.merro-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.merro-titulo {
+  margin: 0 0 8px;
+  font-family: 'CabourgOT', 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.50rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.merro-mensagem {
+  margin: 0 0 24px;
+  font-family: 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.90rem;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.merro-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #dc2626;
+  color: #dc2626;
+  font-family: 'Metropolis', inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.merro-btn:hover {
+  background: #dc26261c;
+  border: 1px solid #dc2626;
+  color: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .merro-modal {
+    padding: 26px 20px 22px;
+  }
+}
+
+
+===== src/app/shared/modais/modal-erro/modal-erro.component.html =====
+<div class="merro-overlay" *ngIf="visivel" (click)="onOverlayClick()">
+  <div class="merro-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="merro-icone">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="14.5" y1="9.5" x2="9.5" y2="14.5"></line>
+        <line x1="9.5" y1="9.5" x2="14.5" y2="14.5"></line>
+      </svg>
+    </div>
+
+    <h2 class="merro-titulo">{{ titulo }}</h2>
+    <p class="merro-mensagem">{{ mensagem }}</p>
+
+    <button type="button" class="merro-btn" (click)="onFechar()">
+      {{ textoBotao }}
+    </button>
+  </div>
+</div>
+
+
+===== src/app/shared/modais/modal-erro/modal-erro.component.ts =====
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-modal-erro',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './modal-erro.component.html',
+  styleUrls: ['./modal-erro.component.css']
+})
+export class ModalErroComponent {
+  @Input() visivel = false;
+  @Input() titulo = 'Erro!';
+  @Input() mensagem = 'Algo deu errado. Tente novamente.';
+  @Input() textoBotao = 'Fechar';
+  @Input() fecharAoClicarFora = true;
+
+  @Output() fechar = new EventEmitter<void>();
+
+  onFechar(): void {
+    this.fechar.emit();
+  }
+
+  onOverlayClick(): void {
+    if (this.fecharAoClicarFora) {
+      this.onFechar();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.visivel) {
+      this.onFechar();
+    }
+  }
+}
+
+
+===== src/app/shared/modais/modal-sair/modal-sair.component.css =====
+:host {
+  display: contents;
+}
+
+.msair-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  animation: msair-fade-in 0.15s ease;
+}
+
+@keyframes msair-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.msair-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px 28px 26px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: msair-pop-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes msair-pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.msair-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(94, 60, 9, 0.13);
+  color: #642b05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msair-titulo {
+  margin: 0 0 8px;
+  font-family: 'CabourgOT', 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.50rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.msair-mensagem {
+  margin: 0 0 24px;
+  font-family: 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.90rem;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.msair-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.msair-btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-family: 'Metropolis', inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.msair-btn-voltar {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  color: #6b7280;
+}
+
+.msair-btn-voltar:hover {
+  background: #ececec75;
+
+}
+
+.msair-btn-continuar {
+  background: #ffffff;
+  border: 1px solid #642b05;
+  color: #642b05;
+}
+
+.msair-btn-continuar:hover {
+  background: rgba(212, 121, 47, 0.13);
+  border-color: #642b05;
+}
+
+@media (max-width: 480px) {
+  .msair-modal {
+    padding: 26px 20px 22px;
+  }
+}
+
+
+===== src/app/shared/modais/modal-sair/modal-sair.component.html =====
+<div class="msair-overlay" *ngIf="visivel">
+  <div class="msair-modal" role="dialog" aria-modal="true">
+    <div class="msair-icone">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="7.5" x2="12" y2="13"></line>
+        <line x1="12" y1="16.5" x2="12.01" y2="16.5"></line>
+      </svg>
+    </div>
+
+    <h2 class="msair-titulo">{{ titulo }}</h2>
+    <p class="msair-mensagem">{{ mensagem }}</p>
+
+    <div class="msair-acoes">
+      <button type="button" class="msair-btn msair-btn-voltar" (click)="onVoltar()">
+        {{ textoVoltar }}
+      </button>
+      <button type="button" class="msair-btn msair-btn-continuar" (click)="onContinuar()">
+        {{ textoContinuar }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+===== src/app/shared/modais/modal-sair/modal-sair.component.ts =====
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-modal-sair',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './modal-sair.component.html',
+  styleUrls: ['./modal-sair.component.css']
+})
+export class ModalSairComponent {
+  @Input() visivel = false;
+  @Input() titulo = 'Sair?';
+  @Input() mensagem = 'Você está prestes a sair da edição, todos os dados alterados serão perdidos. Essa ação não poderá ser desfeita.';
+  @Input() textoVoltar = 'Voltar';
+  @Input() textoContinuar = 'Continuar';
+  @Output() continuar = new EventEmitter<void>();
+  @Output() voltar = new EventEmitter<void>();
+
+  onContinuar(): void {
+    this.continuar.emit();
+  }
+
+  onVoltar(): void {
+    this.voltar.emit();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.visivel) {
+      this.onVoltar();
+    }
+  }
+}
+
+
+===== src/app/shared/modais/modal-sucesso/modal-sucesso.component.css =====
+:host {
+  display: contents;
+}
+
+.msuc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 25, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  animation: msuc-fade-in 0.15s ease;
+}
+
+@keyframes msuc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.msuc-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px 28px 26px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: msuc-pop-in 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes msuc-pop-in {
+  from { opacity: 0; transform: scale(0.94) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.msuc-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msuc-titulo {
+  margin: 0 0 8px;
+  font-family: 'CabourgOT', 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.50rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.msuc-mensagem {
+  margin: 0 0 24px;
+  font-family: 'Metropolis', -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.90rem;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.msuc-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #16a34a;
+  color: #16a34a;
+  font-family: 'Metropolis', inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.msuc-btn:hover {
+  background: #16a34a15;
+  border: 1px solid #16a34a;
+  color: #16a34a;
+
+}
+
+@media (max-width: 480px) {
+  .msuc-modal {
+    padding: 26px 20px 22px;
+  }
+}
+
+
+===== src/app/shared/modais/modal-sucesso/modal-sucesso.component.html =====
+<div class="msuc-overlay" *ngIf="visivel" (click)="onOverlayClick()">
+  <div class="msuc-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="msuc-icone">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M8 12.5l2.6 2.6L16 9.5"></path>
+      </svg>
+    </div>
+
+    <h2 class="msuc-titulo">{{ titulo }}</h2>
+    <p class="msuc-mensagem">{{ mensagem }}</p>
+
+    <button type="button" class="msuc-btn" (click)="onFechar()">
+      {{ textoBotao }}
+    </button>
+  </div>
+</div>
+
+
+===== src/app/shared/modais/modal-sucesso/modal-sucesso.component.ts =====
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-modal-sucesso',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './modal-sucesso.component.html',
+  styleUrls: ['./modal-sucesso.component.css']
+})
+export class ModalSucessoComponent {
+  @Input() visivel = false;
+  @Input() titulo = 'Sucesso!';
+  @Input() mensagem = 'Operação realizada com sucesso!';
+  @Input() textoBotao = 'Voltar';
+  /** Fechar clicando fora é seguro aqui, já que é só um aviso informativo. */
+  @Input() fecharAoClicarFora = true;
+
+  @Output() fechar = new EventEmitter<void>();
+
+  onFechar(): void {
+    this.fechar.emit();
+  }
+
+  onOverlayClick(): void {
+    if (this.fecharAoClicarFora) {
+      this.onFechar();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.visivel) {
+      this.onFechar();
+    }
+  }
+}
+
+
+===== src/app/timeline/timeline.component.css =====
 :host {
   display: block;
 }
@@ -8400,8 +10055,6 @@ ARQUIVO: src/app/timeline/timeline.component.css
   color: var(--muted);
   font-weight: 600;
 }
-
-/* ── Filtros ── */
 
 .timeline-filtros {
   display: flex;
@@ -8425,8 +10078,6 @@ ARQUIVO: src/app/timeline/timeline.component.css
   height: 38px;
 }
 
-/* ── Container com altura fixa para caber 5 eventos por página ── */
-
 .timeline-painel-wrap {
   display: flex;
   flex-direction: column;
@@ -8439,8 +10090,6 @@ ARQUIVO: src/app/timeline/timeline.component.css
 .timeline-painel-wrap .paginador {
   margin-top: 4px;
 }
-
-/* ── Estrutura da timeline ── */
 
 .timeline-grupo {
   margin-bottom: 30px;
@@ -8572,8 +10221,6 @@ ARQUIVO: src/app/timeline/timeline.component.css
   margin-left: auto;
 }
 
-/* ── Cores por tipo de evento ── */
-
 .timeline-icone.evento-compra { background: #fef3c7; color: #b45309; }
 .timeline-icone.evento-pagamento { background: #d1fae5; color: #047857; }
 .timeline-icone.evento-parcela-vencida { background: #fee2e2; color: #dc2626; }
@@ -8613,9 +10260,7 @@ ARQUIVO: src/app/timeline/timeline.component.css
 }
 
 
-==================================================
-ARQUIVO: src/app/timeline/timeline.component.html
-==================================================
+===== src/app/timeline/timeline.component.html =====
 <div class="cabecalho">
   <div>
     <h1>Linha do Tempo Financeira</h1>
@@ -8781,9 +10426,7 @@ ARQUIVO: src/app/timeline/timeline.component.html
 </app-detalhe-modal>
 
 
-==================================================
-ARQUIVO: src/app/timeline/timeline.component.ts
-==================================================
+===== src/app/timeline/timeline.component.ts =====
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8827,8 +10470,6 @@ export class TimelineComponent implements OnInit {
 
   eventosPorPagina = 5;
   paginaAtualEventos = 1;
-
-  // --- Detalhes (modal reutilizável) ---
 
   detalhesId: string | null = null;
 
@@ -9040,9 +10681,7 @@ export class TimelineComponent implements OnInit {
 }
 
 
-==================================================
-ARQUIVO: src/index.html
-==================================================
+===== src/index.html =====
 <!doctype html>
 <html lang="en">
 <head>
@@ -9061,9 +10700,7 @@ ARQUIVO: src/index.html
 </html>
 
 
-==================================================
-ARQUIVO: src/main.ts
-==================================================
+===== src/main.ts =====
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
@@ -9072,9 +10709,7 @@ bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));
 
 
-==================================================
-ARQUIVO: src/styles.css
-==================================================
+===== src/styles.css =====
 @font-face {
     font-family: 'CabourgOT';
     src: url('./fonts/CabourgOT-Regular.otf') format('opentype');
@@ -10016,14 +11651,17 @@ details summary:hover {
     text-align: center;
 }
 
-@media (max-width: 768px) {
-    .sidebar {
-        position: fixed;
-        z-index: 60;
-    }
+/* Container de scroll horizontal para tabelas que ainda não tinham um wrapper próprio.
+   Não altera a aparência da tabela em telas largas (só ativa o scroll quando necessário). */
+.tabela-responsiva {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
 
+@media (max-width: 768px) {
     main {
-        padding: 20px 16px 88px;
+        padding: 68px 16px 32px;
     }
 
     .cards {
@@ -10034,8 +11672,43 @@ details summary:hover {
         grid-template-columns: 1fr;
     }
 
+    .painel {
+        padding: 18px 16px;
+    }
+
     .tabela-wrap {
         height: auto;
+    }
+
+    .cabecalho {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    form.form-gasto {
+        grid-template-columns: 1fr !important;
+    }
+
+    form.form-gasto .campo,
+    form.form-gasto .campo.largo,
+    form.form-gasto .campo.estreito,
+    form.form-gasto .campo-checkbox {
+        grid-column: span 1 !important;
+    }
+
+    form.form-gasto > button[type="submit"] {
+        grid-column: span 1 !important;
+        width: 100%;
+        justify-self: stretch;
+    }
+
+    .filtro-status {
+        flex-wrap: wrap;
+    }
+
+    .modal {
+        padding: 20px 18px;
+        max-width: calc(100vw - 32px);
     }
 
     .paginador {
@@ -10047,6 +11720,37 @@ details summary:hover {
         width: 100%;
         text-align: center;
         margin-bottom: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 64px 12px 24px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 14px 16px;
+    }
+
+    .painel {
+        padding: 14px 12px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .legenda {
+        gap: 12px;
+    }
+
+    .modal {
+        padding: 16px 14px;
+        border-radius: 10px;
     }
 }
 
