@@ -434,7 +434,7 @@ const FILTRO_LANCAMENTO_DIAS: Record<Exclude<FiltroLancamento, 'todos'>, number>
   templateUrl: './gastos.component.html',
   styleUrl: './gastos.component.css'
 })
-export class GastosComponent implements OnInit {
+export class GastosComponent implements OnInit, OnDestroy {
   private service = inject(GastoService);
   private comprovanteService = inject(ComprovanteService);
   private pdfService = inject(PdfRelatorioService);
@@ -491,9 +491,14 @@ export class GastosComponent implements OnInit {
   parcelasPosicao: { top: number; left: number; width: number; maxHeight: number } =
     { top: 0, left: 0, width: 260, maxHeight: 280 };
   private parcelasBotaoRef: HTMLElement | null = null;
+  private onScrollParcelasBind = () => this.atualizarPosicaoParcelas();
 
   ngOnInit(): void {
     this.carregar();
+  }
+
+  ngOnDestroy(): void {
+    this.fecharParcelas();
   }
 
   carregar(): void {
@@ -1031,18 +1036,14 @@ export class GastosComponent implements OnInit {
     this.parcelasBotaoRef = event.currentTarget as HTMLElement;
     this.parcelasAbertoId = gasto.id;
     this.atualizarPosicaoParcelas();
+    // Quem rola é o <main>, e scroll não borbulha: só a fase de captura chega ao window.
+    window.addEventListener('scroll', this.onScrollParcelasBind, true);
   }
 
   fecharParcelas(): void {
     this.parcelasAbertoId = null;
     this.parcelasBotaoRef = null;
-  }
-
-  @HostListener('window:scroll', ['$event'])
-  onScrollAtualizaParcelas(): void {
-    if (this.parcelasAbertoId !== null) {
-      this.atualizarPosicaoParcelas();
-    }
+    window.removeEventListener('scroll', this.onScrollParcelasBind, true);
   }
 
   @HostListener('window:resize')

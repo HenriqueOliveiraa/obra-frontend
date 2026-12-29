@@ -86,4 +86,27 @@ describe('GastosComponent - filtro de últimos lançamentos', () => {
     expect(ids()).toEqual([5]);
     expect(component.paginaAtualGastos).toBe(1);
   });
+
+  it('mantém a caixa de parcelas junto do botão quando a área interna rola', async () => {
+    const area = document.createElement('div');
+    area.style.cssText = 'position:fixed; top:0; left:0; width:900px; height:200px; overflow-y:auto;';
+    document.body.appendChild(area);
+    area.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+
+    try {
+      const botao: HTMLElement = fixture.nativeElement.querySelectorAll('.botao-ver-parcelas')[2];
+      area.scrollTop += botao.getBoundingClientRect().top;
+      botao.click();
+      const topoInicial = component.parcelasPosicao.top;
+
+      const rolou = new Promise(resolve => area.addEventListener('scroll', resolve, { once: true }));
+      area.scrollTop -= 40;
+      await rolou;
+
+      expect(component.parcelasPosicao.top).toBeCloseTo(topoInicial + 40, 0);
+    } finally {
+      area.remove();
+    }
+  });
 });
