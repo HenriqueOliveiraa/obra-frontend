@@ -116,15 +116,28 @@
   </form>
 </div>
 
-<div class="campo" style="max-width:230px; margin-bottom:20px;">
-  <label for="filtroStatus">Filtrar por status</label>
-  <app-dropdown-select
-    id="filtroStatus"
-    name="filtroStatus"
-    [ngModel]="filtroStatus"
-    (ngModelChange)="setFiltro($event)"
-    [options]="filtroStatusOptions">
-  </app-dropdown-select>
+<div class="filtros-gastos">
+  <div class="campo">
+    <label for="filtroStatus">Filtrar por status</label>
+    <app-dropdown-select
+      id="filtroStatus"
+      name="filtroStatus"
+      [ngModel]="filtroStatus"
+      (ngModelChange)="setFiltro($event)"
+      [options]="filtroStatusOptions">
+    </app-dropdown-select>
+  </div>
+
+  <div class="campo">
+    <label for="filtroLancamento">Últimos lançamentos</label>
+    <app-dropdown-select
+      id="filtroLancamento"
+      name="filtroLancamento"
+      [ngModel]="filtroLancamento"
+      (ngModelChange)="setFiltroLancamento($event)"
+      [options]="filtroLancamentoOptions">
+    </app-dropdown-select>
+  </div>
 </div>
 
 <div class="painel tabela-wrap">
@@ -229,7 +242,7 @@
       <td colspan="9" class="col-descricao">Nenhum gasto lançado ainda.</td>
     </tr>
     <tr *ngIf="gastos.length > 0 && gastosFiltrados.length === 0">
-      <td colspan="9" class="col-descricao">Nenhum gasto com esse status.</td>
+      <td colspan="9" class="col-descricao">Nenhum gasto encontrado para os filtros selecionados.</td>
     </tr>
     </tbody>
   </table>

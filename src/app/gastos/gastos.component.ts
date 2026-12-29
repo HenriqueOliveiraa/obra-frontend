@@ -404,6 +404,21 @@ const FILTRO_STATUS_LABEL: Record<FiltroStatus, string> = {
 
 const FILTRO_STATUS_ORDEM: FiltroStatus[] = ['todos', 'pago', 'pendente'];
 
+type FiltroLancamento = 'todos' | 'hoje' | '7dias' | '30dias';
+
+const FILTRO_LANCAMENTO_OPCOES: { value: FiltroLancamento; label: string }[] = [
+  { value: 'todos', label: 'Todos' },
+  { value: 'hoje', label: 'Hoje' },
+  { value: '7dias', label: 'Últimos 7 dias' },
+  { value: '30dias', label: 'Últimos 30 dias' }
+];
+
+const FILTRO_LANCAMENTO_DIAS: Record<Exclude<FiltroLancamento, 'todos'>, number> = {
+  hoje: 1,
+  '7dias': 7,
+  '30dias': 30
+};
+
 @Component({
   selector: 'app-gastos',
   standalone: true,
@@ -432,7 +447,10 @@ export class GastosComponent implements OnInit {
   gastos: Gasto[] = [];
   resumo: ResumoGastos = { totalGasto: 0, totalPago: 0, totalPendente: 0, parcelasPagas: 0, parcelasPendentes: 0 };
 
+  filtroLancamentoOptions: DropdownOpcao[] = FILTRO_LANCAMENTO_OPCOES;
+
   filtroStatus: FiltroStatus = 'todos';
+  filtroLancamento: FiltroLancamento = 'todos';
 
   itensPorPagina = 10;
   paginaAtualGastos = 1;
@@ -575,9 +593,30 @@ export class GastosComponent implements OnInit {
   }
 
   get gastosFiltrados(): Gasto[] {
-    if (this.filtroStatus === 'todos') { return this.gastos; }
-    const querPago = this.filtroStatus === 'pago';
-    return this.gastos.filter(g => this.gastoPago(g) === querPago);
+    let filtrados = this.gastos;
+    if (this.filtroStatus !== 'todos') {
+      const querPago = this.filtroStatus === 'pago';
+      filtrados = filtrados.filter(g => this.gastoPago(g) === querPago);
+    }
+    if (this.filtroLancamento !== 'todos') {
+      const inicio = this.dataLocalIso(FILTRO_LANCAMENTO_DIAS[this.filtroLancamento] - 1);
+      filtrados = filtrados.filter(g => this.dataLancamento(g) >= inicio);
+    }
+    return filtrados;
+  }
+
+  // Gastos anteriores à auditoria não têm criadoEm; nesses vale a data da compra.
+  private dataLancamento(gasto: Gasto): string {
+    return (gasto.criadoEm ?? gasto.dataCompra).slice(0, 10);
+  }
+
+  // toISOString() converte para UTC e, à noite no Brasil, já devolveria o dia seguinte.
+  private dataLocalIso(diasAtras: number): string {
+    const data = new Date();
+    data.setDate(data.getDate() - diasAtras);
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${data.getFullYear()}-${mes}-${dia}`;
   }
 
   get totalPaginasGastos(): number {
@@ -615,6 +654,12 @@ export class GastosComponent implements OnInit {
 
   setFiltro(filtro: string): void {
     this.filtroStatus = filtro as FiltroStatus;
+    this.paginaAtualGastos = 1;
+    this.fecharParcelas();
+  }
+
+  setFiltroLancamento(filtro: string): void {
+    this.filtroLancamento = filtro as FiltroLancamento;
     this.paginaAtualGastos = 1;
     this.fecharParcelas();
   }
@@ -904,6 +949,7 @@ export class GastosComponent implements OnInit {
           { label: 'Quantidade', valor: String(gasto.quantidade) },
           { label: 'Valor total', valor: this.formatarMoedaExibicao(gasto.valorTotal), destaque: true },
           { label: 'Data da compra', valor: this.formatarDataExibicao(gasto.dataCompra) },
+          ...(gasto.criadoEm ? [{ label: 'Lançado em', valor: this.formatarDataExibicao(gasto.criadoEm.slice(0, 10)) }] : []),
           { label: 'Fornecedor', valor: gasto.fornecedor || '—' },
           { label: 'Status de pagamento', valor: this.gastoPago(gasto) ? 'Pago' : 'Pendente', tag: true, classeTag: this.gastoPago(gasto) ? 'pago' : 'pendente' }
         ]
